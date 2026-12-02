@@ -1,89 +1,123 @@
 ---
 name: macroplan
-description: Generate valid Macroplan TOML — the source file the macroplan app parses into a week-by-week delivery plan (features with an Original Estimate baseline, re-estimate slips, deliveries, learnings, statuses, and milestones). Use when the user wants to author, draft, or scaffold a macroplan plan file, or invokes /macroplan with a description of what to plan.
+description: Generate valid Macroplan TOML — the source file the macroplan app parses into a week-by-week delivery plan (features with an Original Estimate baseline, re-estimate slips, deliveries, learnings, statuses, areas, steps, breaks and milestones). Use when the user wants to author, draft, or scaffold a macroplan plan file, or invokes /macroplan with a description of what to plan.
 ---
 
 # Generate Macroplan TOML
 
 Turn a plan description into valid Macroplan TOML the app can parse. **Output only a single ```macroplan code block** (macroplan-fenced, TOML syntax inside) ready to paste into the app's editor or save as a `.toml` file — no surrounding prose unless the user asks for an explanation.
 
-If the user hasn't given you a feature's `start` or `original` date, ask for it (or restate a sensible assumption and proceed). Never invent a `delivered` date — a feature is delivered only if the user says so.
+If the user hasn't given you a feature's `start` or `original` date (or a Step's `weeks`), ask for it (or restate a sensible assumption and proceed). Never invent a `delivered` date — a feature is delivered only if the user says so.
 
 ## Schema (authoritative)
 
-A machine-readable JSON Schema ships next to this skill as `macroplan.schema.json` (kept in sync with `public/macroplan.schema.json` in the macroplan repo) — read it when you need the exact validation rules beyond the summary below.
+A machine-readable JSON Schema ships next to this skill as `macroplan.schema.json` (kept in sync with `public/macroplan.schema.json` in the macroplan repo; the prose contract is `docs/format.md`) — read it when you need the exact validation rules beyond the summary below.
 
 Top-level keys:
 
+- `macroplan_version` — optional integer, current is `4`. Always emit `4`: nested items are Steps, written as `[[step]]` blocks.
 - `title` — string. Always include one; defaults to `"Untitled Macroplan"` if omitted.
-- `start` — optional date. The plan's left edge. Must be **≤ every feature's `start`**.
-- `end` — optional date. The plan's right edge. Must be **≥ every feature's last week** (last re-estimate, delivery, or original — whichever is latest). Omit both `start`/`end` to auto-fit columns to the features and milestones.
+- `start` / `end` — optional dates. They **only widen** the week span with lead-in / trailing weeks; they never clip a feature. Omit both to auto-fit. Use `end` to reach a Break after the last marker (Breaks never widen the span).
 
-`[[feature]]` blocks (one per feature, in author order — usually earliest `start` first):
+`[[feature]]` blocks (one per Feature, in author order). A Feature is dated, never sized in weeks, and never nests:
 
-| Key | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `name` | string, non-empty | yes | Feature name. Milestones reference this exact string. |
-| `start` | date | yes | First week of the feature's bar. |
-| `original` | date | yes | Original Estimate — the immovable baseline on-time/late is judged against. |
-| `reestimates` | array of dates | no | Later revised delivery weeks (slips), chronological. Each later than `original`. |
-| `delivered` | date | no | The week it actually shipped. Omit while in-flight. |
-| `learning` | string | no | Takeaway captured after delivery. |
-| `status` | `"on-track"` \| `"at-risk"` \| `"off-track"` | no | In-flight confidence. Omit once `delivered` is set. |
-| `note` | string | no | Short comment, typically paired with `status`. |
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `name` | non-empty string, **required** | Unique plan-wide. Milestones and a Step's `feature` reference this exact string. |
+| `start` | date | First week. Required on a Feature without Steps. |
+| `original` | date | Original Estimate — the immovable baseline. Required on a Feature without Steps. |
+| `reestimates` | array of dates | Feature without Steps only. Later weeks the estimate slipped to, each later than `original`. |
+| `delivered` | date | The week it actually shipped (Feature without Steps only). Omit while in flight. |
+| `learning` | string | Takeaway captured after delivery. |
+| `status` | `"on-track"` \| `"at-risk"` \| `"off-track"` | In-flight confidence. |
+| `problem` | non-empty string | Why it's in trouble, stated as fact. at-risk / off-track only. |
+| `countermeasure` | non-empty string | The action that answers the problem. **Required** when at-risk, **forbidden** otherwise. |
+| `area` | non-empty string | Groups Features into a labelled band. Matched case-insensitively. Its Steps sit in it. |
 
-`[[milestone]]` blocks:
+A `[[feature]]` takes no `parent`, `weeks` or `reestimate_weeks` in v4: the parser rejects them.
 
-| Key | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `name` | string, non-empty | yes | Milestone label. |
-| `week` | date | yes | The week the milestone falls on. |
-| `requires` | array of strings | no | Exact `name`s of features that must be delivered by `week`. |
+`[[step]]` blocks (a piece of a Feature, sized by a Duration; in author order):
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `feature` | non-empty string, **required** | The `name` of the Feature this Step belongs to. |
+| `name` | non-empty string, **required** | Unique within its Feature (two Features may each have a Step named "Design"). |
+| `parent` | non-empty string | Name of another Step of the **same Feature** that this Step is part of. Absent: the Step belongs to the Feature directly. |
+| `weeks` | integer ≥ 1 | Planned Duration. **Required** on a Step without Steps. |
+| `reestimate_weeks` | array of integers ≥ 1 | Re-estimated Durations, each longer than the one before (and than `weeks`). |
+| `start` | date | Required on the Feature's first leaf Step (the anchor); on a later leaf Step it **unlinks** it. |
+| `delivered` | date | The week it actually shipped (Step without Steps only). Omit while in flight. |
+| `learning`, `status`, `problem`, `countermeasure` | as on a Feature | Same rules as on a Feature. |
+
+`[[milestone]]` blocks: `name` (required), `week` (date, required), `requires` (array of **Feature** names — never a Step; requiring a Feature with Steps means all its Steps delivered).
+
+`[[break]]` blocks — weeks the whole team is off, drawn only (move no date): `name` (required), `from` (date, required), `to` (date, optional, inclusive; defaults to `from`).
+
+### Steps
+
+Write nesting as `[[step]]` blocks that name their Feature with `feature`; never use TOML nested tables. **Steps chain in file order**: each starts the week after the one before ends.
+
+| Position | Carries | Must not carry |
+| --- | --- | --- |
+| Feature without Steps | `start`, `original`, `reestimates`, `delivered` | `weeks`, `reestimate_weeks`, `parent` |
+| Feature with Steps | `status`, `problem`, `countermeasure`, `learning`, `area` | `start`, `original`, `reestimates`, `delivered` — all derived |
+| Step without Steps | `weeks` (required), `reestimate_weeks`, `delivered`; `start` to unlink | `original`, `reestimates`, `area` |
+| Step with Steps | `status`, `problem`, `countermeasure`, `learning` | `start`, `delivered`, `weeks`, `reestimate_weeks` — all derived |
+| First leaf Step of a Feature | as a Step without Steps, plus `start` (required) — the anchor | — |
+
+- A **later leaf Step with its own `start`** starts that week whatever its predecessor does (overlap or gap allowed); its predecessor's slips no longer reach it, and the chain carries on from it. To unlink a Step that has Steps, set `start` on its first leaf Step.
+- A Feature's or Step's dates are derived from its Steps: start = earliest Step's, Original Estimate = latest Step's, delivered once every Step is.
+- `parent` names a Step of the same Feature (not a Feature, not a Step of another Feature).
 
 ### Dates
 
 - Write dates as **unquoted TOML date literals**: `2026-06-15`. Arrays too: `reestimates = [2026-06-29, 2026-07-13]`.
-- Any day snaps to that week's **Monday**, so the exact weekday doesn't matter — but prefer Mondays for readability.
+- Any day snaps to that week's **Monday** — prefer Mondays for readability.
 
 ## Authoring rules (don't get these wrong)
 
-- **Never move `original`.** To show a plan slipping, append to `reestimates`; the baseline stays put.
-- **Never author on-time vs. late.** The app derives it by comparing `delivered` against `original` (on/before → on-time, after → late). You only supply the dates.
-- **`status` is in-flight only.** Once a feature has `delivered`, drop `status`/`note` and use `learning` instead — a delivered feature carries no status.
-- **`reestimates` are for real slips**, each strictly later than `original` and in chronological order.
-- **No "now" field.** The current-week line is derived from today's date, not authored.
-- **`requires` must match feature `name`s exactly** (case-sensitive), or the milestone silently requires nothing.
-- An **overdue** feature (past its latest estimate, undelivered) isn't a special field — express it with `status = "at-risk"` or `"off-track"` and a `note`.
+- **Never move `original`.** To show a slip, append to `reestimates` (or `reestimate_weeks` on a Step); the baseline stays put.
+- **Never author on-time vs. late, overdue, or forecasts.** The app derives them from the dates and today's week. There is no "now" field and no "late" status.
+- **`status` is in-flight only.** Once delivered, drop `status`/`problem`/`countermeasure` and add a `learning`.
+- **Texts match the Status.** on-track or none → no `problem`, no `countermeasure`. at-risk → `countermeasure` (+ optional `problem`). off-track → no `countermeasure` (+ optional `problem`). There is no `note` key in v4.
+- Keep `problem`, `countermeasure`, `learning` to one line, ≤ 80 characters.
+- **`requires`, `feature` and `parent` must match names exactly**: `requires` and `feature` name Features, `parent` names a Step of the same Feature. A mismatch fails the parse.
+- An **overdue** feature isn't a field — express the trouble with `status` at-risk (plus `countermeasure`) or off-track, and a `problem`.
 
 ## Minimal template
 
 ```macroplan
+macroplan_version = 4
 title = "My plan"
 
 [[feature]]
 name = "First feature"
 start = 2026-06-01
 original = 2026-06-15
+status = "on-track"
 ```
 
 ## Worked example (covers every state)
 
 ```macroplan
+macroplan_version = 4
 title = "Q3 — Checkout revamp"
 
-# Optional span: start ≤ every feature start, end ≥ every feature's last week.
+# Optional span: only widens the auto-fit range.
 start = 2026-05-25
 end = 2026-08-03
 
 [[feature]]
 name = "Auth"
+area = "Platform"
 start = 2026-06-01
 original = 2026-06-15
 delivered = 2026-06-15          # on/before original → on-time
-learning = "Discovery spike first paid off — do them earlier."
+learning = "Spiking the OAuth flow first paid off — do spikes earlier."
 
 [[feature]]
 name = "Payments"
+area = "Platform"
 start = 2026-06-01
 original = 2026-06-15
 reestimates = [2026-06-29, 2026-07-13]   # two slips
@@ -92,36 +126,85 @@ learning = "Vendor lead time was the constraint — derisk vendors up front."
 
 [[feature]]
 name = "Dashboard"
+area = "Product"
 start = 2026-06-01
 original = 2026-06-08           # past 'now', undelivered → overdue
-status = "off-track"
-note = "No recovery plan yet — needs an owner."
+status = "off-track"            # no countermeasure, by definition
+problem = "No owner since the reorg."
 
 [[feature]]
 name = "Search"
+area = "Product"
 start = 2026-06-08
 original = 2026-06-22
 reestimates = [2026-07-06]      # slipped once, still in flight
-status = "at-risk"
-note = "Third-party search API is flaky; spike a fallback."
+status = "at-risk"              # at-risk always names its countermeasure
+problem = "Third-party search API is flaky."
+countermeasure = "Spike a fallback on the in-house index."
 
 [[feature]]
-name = "Notifications"
+name = "Notifications"          # no area → unlabelled band, rendered first
 start = 2026-06-22
 original = 2026-07-06
 status = "on-track"
+
+# A Feature with Steps carries no dates; its Steps chain in file order.
+[[feature]]
+name = "Checkout flow"
+area = "Product"
+status = "at-risk"
+problem = "Vendor slip is eating the buffer."
+countermeasure = "Cut Rollout to the two largest markets."
+
+[[step]]
+feature = "Checkout flow"
+name = "Vendor contract"
+start = 2026-06-01              # first leaf Step anchors the chain
+weeks = 2
+delivered = 2026-06-15
+
+[[step]]
+feature = "Checkout flow"
+name = "Integration"
+weeks = 3
+reestimate_weeks = [4]          # Duration slipped from 3 to 4 weeks
+
+[[step]]
+feature = "Checkout flow"
+name = "Docs"
+start = 2026-06-15              # unlinked: runs alongside, not after Integration
+weeks = 2
+
+[[step]]
+feature = "Checkout flow"
+name = "Rollout"                # broken down into Steps: carries no weeks
+
+[[step]]
+feature = "Checkout flow"
+name = "Pilot"
+parent = "Rollout"
+weeks = 2
+
+[[break]]
+name = "Summer offsite"
+from = 2026-07-27
+to = 2026-07-31
 
 [[milestone]]
 name = "MVP go-live"
 week = 2026-07-06
 requires = ["Auth", "Payments", "Dashboard"]
+
+[[milestone]]
+name = "Beta launch"
+week = 2026-07-13
+requires = ["Search", "Checkout flow"]
 ```
 
 ## Before returning, check
 
-1. Every `[[feature]]` has `name`, `start`, `original`.
-2. Dates are unquoted literals; `reestimates` (if any) are chronological and later than `original`.
-3. No feature has both `delivered` and `status`.
-4. If `start`/`end` are set, they enclose every feature's span; otherwise omit them.
-5. Every `requires` entry matches a feature `name` exactly.
-6. Output is a single ```` ```macroplan ````-fenced block of valid TOML and nothing the parser would reject.
+1. Every Feature without Steps has `name`, `start`, `original`; every Step without Steps has `weeks`; the first leaf Step of each Feature has `start`; no Feature or Step with Steps carries dates or `weeks`.
+2. Dates are unquoted literals; `reestimates` are later than `original`; `reestimate_weeks` strictly grow past `weeks`.
+3. No Feature or Step has both `delivered` and `status`; no `note`; every at-risk Feature or Step has a `countermeasure` and no other has one; `problem` only on at-risk/off-track.
+4. Feature names are unique plan-wide, Step names unique within their Feature; every Step's `feature` and every `requires` entry matches a Feature `name` exactly; every `parent` matches a Step of the same Feature; `area` only on Features; no `[[feature]]` has `parent`, `weeks` or `reestimate_weeks`.
+5. Output is a single ```` ```macroplan ````-fenced block of valid TOML and nothing the parser would reject.
