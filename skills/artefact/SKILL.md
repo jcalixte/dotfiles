@@ -56,6 +56,15 @@ The API rejects structural gaps (every Step verified by a Check, every Decision 
 - **Steps** are sized S/M/L and executable by a capable agent without asking you anything. Add `do` only where the title isn't enough. Keep each Step one reviewable change.
 - **Checks** are commands wherever possible (`run`), with an observable `expect`.
 - **Risks**: only real ones, rated 1–3 for likelihood and impact, each mitigated by a Step or Check where possible.
+- **The last Step is a quality pass**, so comments and prose agents add while implementing get cleaned once, over the whole diff. It comes `after` every Step nothing else depends on, `touches` every Area, and has its own Check:
+
+  ```json
+  { "id": "S<n>", "title": "Quality pass: /prune-comments, then /ai-writing-tropes", "size": "S",
+    "after": ["<every Step nothing else depends on>"], "touches": ["<every Area>"],
+    "do": "Scope both to what this Plan changed (git diff from the commit before the first Step). /prune-comments: delete comments that restate code or narrate the work, promote what a name can carry. /ai-writing-tropes: rewrite the prose this Plan added (docs, README, kept comments, UI copy) to remove the tropes. No behaviour change." }
+  { "id": "C<n>", "title": "Quality pass changes no behaviour", "run": "<the project's test, typecheck and lint commands>",
+    "expect": "all pass; the pass's diff holds only removed comments, comments promoted into names, and reworded prose", "verifies": ["S<n>"] }
+  ```
 - No open questions. If something is undecided, settle it with the user before publishing.
 
 ### Quality bar for a Research
@@ -105,6 +114,6 @@ Use these terms verbatim (glossary: https://git.apoena.dev/julien/artefacts/src/
 
 ## Implementing a Plan (for the agent that receives the handoff)
 
-Read the Agent projection, not the JSON: it lists Steps in dependency order with links inline. Report each Step as `doing` when you start and `done` or `blocked` when you finish, and each Check as `pass` or `fail`, using the `curl` line in its PROGRESS section. Julien watches Progress live on the Story.
+Read the Agent projection, not the JSON: it lists Steps by layer with links inline. Steps in a layer marked `parallel` may go to parallel subagents (superpowers:dispatching-parallel-agents) when they are big enough to be worth it; small Steps are faster done yourself. Steps sharing an Area stay in one agent, in sequence. A subagent reports its own Step's Progress. Report each Step as `doing` when you start and `done` or `blocked` when you finish, and each Check as `pass` or `fail`, using the `curl` line in its PROGRESS section. Julien watches Progress live on the Story.
 
 </supporting-info>
