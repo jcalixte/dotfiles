@@ -1,0 +1,88 @@
+---
+name: artefact
+description: Publish a typed Artefact to artefacts.apoena.dev — a Plan (the implementation plan a trusted, capable agent executes) or a Research (what was investigated, found and recommended). Invoked as `/artefact plan`, `/artefact research`, or `/artefact plan research` for both. Use after the work has been understood (optionally via /walk-with-me or /qfd) and before handing it off, so Julien can see what will be done and why, and the next agent gets a cheap, precise brief.
+---
+
+<what-to-do>
+
+The argument picks the Kind: `plan`, `research`, or both (publish the Research first so the Plan can cite it). No argument → ask which.
+
+An Artefact is **not** a summary of the conversation, nor a copy of walk-with-me or qfd output. It carries what is new: sequence, effort, risk and verification for a Plan; evidence and a recommendation for a Research. Anything already written down (CONTEXT.md, DESIGN.md, ADRs, a Remanso note) is cited as a **Basis**, never restated.
+
+## 1. Check access
+
+`$ARTEFACTS_TOKEN` must be set (`$ARTEFACTS_URL` defaults to `https://artefacts.apoena.dev`). If it is missing, stop and tell the user to add `ARTEFACTS_TOKEN` to the Paseo environment. Do not search the filesystem for it.
+
+## 2. Gather, don't re-ask
+
+- **project**: the repo name of the work, kebab-case (`basename` of the git remote).
+- **slug**: kebab-case and stable. Publishing the same `project/slug` again creates a new **Revision**, so reuse the slug when revising and pick a new one for new work. List what exists with `curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" $ARTEFACTS_URL/api/artefacts`.
+- **Basis**: look for `CONTEXT.md`, `DESIGN.md`, `docs/adr/*`. Cite them as `{"id":"B1","ref":"docs/adr/0002-x.md@<short sha>"}` using `git log -1 --format=%h -- <file>`. Cite Remanso notes as `{"id":"B2","url":"https://remanso.space/..."}`.
+- Read the code the Plan touches so Areas are real paths and Steps are executable.
+
+## 3. Write the JSON
+
+The contract is in [SCHEMA.md](SCHEMA.md). Full worked examples, valid against the live API:
+
+- Plan: https://git.apoena.dev/julien/artefacts/raw/branch/main/examples/plan.json
+- Research: https://git.apoena.dev/julien/artefacts/raw/branch/main/examples/research.json
+
+Write it to `/tmp/artefact-<slug>.json`.
+
+### Quality bar for a Plan
+
+The API rejects structural gaps (every Step verified by a Check, every Decision implemented by a Step, no dependency cycles). These checks are on you:
+
+- **Goal** states the outcome and why it matters, in one or two sentences each.
+- **Decisions** are only choices made for *this* work, each with the real alternatives it rejected and why. A choice an ADR already made is a Basis on the Step, not a Decision.
+- **Steps** are sized S/M/L and executable by a capable agent without asking you anything. Add `do` only where the title isn't enough. Keep each Step one reviewable change.
+- **Checks** are commands wherever possible (`run`), with an observable `expect`.
+- **Risks**: only real ones, rated 1–3 for likelihood and impact, each mitigated by a Step or Check where possible.
+- No open questions. If something is undecided, settle it with the user before publishing.
+
+### Quality bar for a Research
+
+- **Findings** are claims, each backed by Sources, with honest confidence.
+- **Data** holds only numbers you measured or quoted, each with its Source. These become the charts.
+- Add **Options** and weighted **Criteria** whenever you compared alternatives; score every Option on every Criterion (1–5).
+- **Gaps** say what you could not establish and which Findings that weakens.
+- The **Recommendation** rests on Findings and may pick an Option.
+
+## 4. Publish
+
+```bash
+curl -sS -X POST "${ARTEFACTS_URL:-https://artefacts.apoena.dev}/api/artefacts" \
+  -H "Authorization: Bearer $ARTEFACTS_TOKEN" -H "content-type: application/json" \
+  --data-binary @/tmp/artefact-<slug>.json
+```
+
+- `201` returns `{revision, url, warnings}`. Fix any warning that points at a real gap and republish.
+- `400`/`422` returns `{"problems": [...]}` with exact paths. Fix every one and re-POST.
+- `409` means the slug already belongs to the other Kind: pick another slug.
+
+## 5. Hand off
+
+Print, and stop there. Starting the implementing agent is the user's call.
+
+```
+Reader:  https://artefacts.apoena.dev/<project>/<slug>
+Handoff: Implement the Plan `<project>/<slug>` revision <n>. Read it with
+         curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" "$ARTEFACTS_URL/api/artefacts/<project>/<slug>?view=agent"
+         and report Progress as its last section says.
+```
+
+For a Research, the handoff line says "Read the Research …" instead.
+
+</what-to-do>
+
+<supporting-info>
+
+## Language
+
+Use these terms verbatim (glossary: https://git.apoena.dev/julien/artefacts/src/branch/main/CONTEXT.md): Artefact, Kind, Plan, Research, Revision, Basis, Goal, Decision, Step, Size, Check, Risk, Area, Question, Finding, Source, Datum, Option, Criterion, Gap, Recommendation, Agent projection, Progress.
+
+## Implementing a Plan (for the agent that receives the handoff)
+
+Read the Agent projection, not the JSON: it lists Steps in dependency order with links inline. Report each Step as `doing` when you start and `done` or `blocked` when you finish, and each Check as `pass` or `fail`, using the `curl` line in its PROGRESS section. Julien watches Progress live on the Story.
+
+</supporting-info>
