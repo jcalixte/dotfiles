@@ -1,6 +1,6 @@
 ---
 name: artefact
-description: Publish a typed Artefact to artefacts.apoena.dev — a Plan (the implementation plan a trusted, capable agent executes) or a Research (what was investigated, found and recommended). Invoked as `/artefact plan`, `/artefact research`, or `/artefact plan research` for both. Use after the work has been understood (optionally via /walk-with-me or /qfd) and before handing it off, so Julien can see what will be done and why, and the next agent gets a cheap, precise brief.
+description: Publish a typed Artefact to artefacts.apoena.dev — a Plan (the implementation plan a trusted, capable agent executes) or a Research (what was investigated, found and recommended). Invoked as `/artefact plan`, `/artefact research`, or `/artefact plan research` for both. Use after the work has been understood (optionally via /walk-with-me or /qfd) and before handing it off, so Julien can see what will be done and why, and the next agent gets a cheap, precise brief. Not needed for work small enough to finish in the current session, or for an answer that fits in the reply.
 ---
 
 <what-to-do>
@@ -8,6 +8,23 @@ description: Publish a typed Artefact to artefacts.apoena.dev — a Plan (the im
 The argument picks the Kind: `plan`, `research`, or both (publish the Research first so the Plan can cite it). No argument → ask which.
 
 An Artefact is **not** a summary of the conversation, nor a copy of walk-with-me or qfd output. It carries what is new: sequence, effort, risk and verification for a Plan; evidence and a recommendation for a Research. Anything already written down (CONTEXT.md, DESIGN.md, ADRs, a Remanso note) is cited as a **Basis**, never restated.
+
+## When an Artefact is worth it
+
+Publish one when at least one of these holds:
+
+- **The work is handed off**: another agent, or a later session, will carry it out or build on it.
+- **A Plan has real structure**: several Steps whose order matters, more than one Area, or a Decision or Risk Julien should see before the work starts.
+- **A Research will be reused**: Findings someone will rely on later, Options that were compared, or numbers that were measured.
+
+It is not necessary when:
+
+- **The change is small enough to do now**: a fix, a rename, one obvious Step in one file. Do the work instead.
+- **The answer fits in the reply**: a lookup, a factual question, a one-paragraph explanation.
+- **It would restate a document**: the sequencing and reasons are already in a DESIGN.md, an ADR or a Remanso note. Point to that document.
+- **The Steps are not known yet**: the work is still being understood. Run `/walk-with-me` or `/qfd` first.
+
+If the user asked for an Artefact and it falls in the second list, say so in one line and publish it anyway: the call is theirs.
 
 ## 1. Check access
 
