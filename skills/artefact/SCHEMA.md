@@ -8,6 +8,7 @@ type Artefact = {
   project: string            // kebab-case: a-z 0-9 - .
   slug: string               // kebab-case, stable across Revisions
   title: string
+  repo?: string              // repository web URL (https://host/owner/name): required on a Plan, on a Research only when it is about that repository
   basis?: { id: string; ref?: string; url?: string; note?: string }[]  // exactly one of ref ("path@sha") or url
 } & (Plan | Research)
 
@@ -40,6 +41,9 @@ type Research = {
 - A Step no Check verifies; a Decision no Step implements; a Check that verifies nothing; a cycle in `after`; a Plan with no Steps.
 - A Finding with no Source; a Recommendation with no `supportedBy`; a Research with no Findings.
 - Unknown ids, links to the wrong node type, duplicate ids, out-of-range ratings.
+- A Plan without `repo`; a `repo` or Basis `url` that is not http(s); a Basis `ref` that is not `path@commit`.
+- A key the contract does not list (a misspelt `after` is an error, not an ignored field).
+- Empty `text`, `why`, Step `title`, Check `expect` or Finding `claim`.
 
 ## Warnings (published, shown on the Story)
 

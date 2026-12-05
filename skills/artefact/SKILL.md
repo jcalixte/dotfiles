@@ -16,6 +16,7 @@ An Artefact is **not** a summary of the conversation, nor a copy of walk-with-me
 ## 2. Gather, don't re-ask
 
 - **project**: the repo name of the work, kebab-case (`basename` of the git remote).
+- **repo**: the repository's web URL, from `git remote get-url origin` rewritten to https (drop the user, the ssh port and `.git`: `ssh://git@git.apoena.dev:22222/julien/artefacts.git` → `https://git.apoena.dev/julien/artefacts`). This skill runs from any checkout, so the name alone does not say which repository the work is in. Always set it on a Plan (the API rejects a Plan without it). Set it on a Research only when its Question is about that repository; leave it out for Research that is not about a codebase.
 - **slug**: kebab-case and stable. Publishing the same `project/slug` again creates a new **Revision**, so reuse the slug when revising and pick a new one for new work. List what exists with `curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" $ARTEFACTS_URL/api/artefacts`.
 - **Basis**: look for `CONTEXT.md`, `DESIGN.md`, `docs/adr/*`. Cite them as `{"id":"B1","ref":"docs/adr/0002-x.md@<short sha>"}` using `git log -1 --format=%h -- <file>`. Cite Remanso notes as `{"id":"B2","url":"https://remanso.space/..."}`.
 - Read the code the Plan touches so Areas are real paths and Steps are executable.
@@ -66,12 +67,14 @@ Print, and stop there. Starting the implementing agent is the user's call.
 
 ```
 Reader:  https://artefacts.apoena.dev/<project>/<slug>
-Handoff: Implement the Plan `<project>/<slug>` revision <n>. Read it with
+Repo:    <repo>
+Handoff: In the repository <repo>:
+         Implement the Plan `<project>/<slug>` revision <n>. Read it with
          curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" "$ARTEFACTS_URL/api/artefacts/<project>/<slug>?view=agent"
          and report Progress as its last section says.
 ```
 
-For a Research, the handoff line says "Read the Research …" instead.
+For a Research, the handoff line says "Read the Research …" instead, and the `Repo:` line and "In the repository" prefix appear only if it has a `repo`.
 
 </what-to-do>
 
