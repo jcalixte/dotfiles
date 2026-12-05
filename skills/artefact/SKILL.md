@@ -11,7 +11,7 @@ An Artefact is **not** a summary of the conversation, nor a copy of walk-with-me
 
 ## 1. Check access
 
-`$ARTEFACTS_TOKEN` must be set (`$ARTEFACTS_URL` defaults to `https://artefacts.apoena.dev`). If it is missing, stop and tell the user to add `ARTEFACTS_TOKEN` to the Paseo environment. Do not search the filesystem for it.
+`$ARTEFACTS_TOKEN` must be set (`$ARTEFACTS_URL` defaults to `https://artefacts.apoena.dev`). In the Paseo container, `~/.profile` exports both from `~/.config/apoena/artefacts.env`, so a new session has them. If the token is missing, stop and tell the user. Do not search the filesystem for it.
 
 ## 2. Gather, don't re-ask
 
