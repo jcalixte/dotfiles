@@ -1,6 +1,6 @@
 ---
 name: artefact
-description: Publish a typed Artefact to artefacts.apoena.dev — a Plan (the implementation plan a trusted, capable agent executes) or a Research (what was investigated, found and recommended). Invoked as `/artefact plan`, `/artefact research`, or `/artefact plan research` for both. Use after the work has been understood (optionally via /walk-with-me or /qfd) and before handing it off, so Julien can see what will be done and why, and the next agent gets a cheap, precise brief. Not needed for work small enough to finish in the current session, or for an answer that fits in the reply.
+description: Publish a typed Artefact to artefacts.apoena.dev — a Plan (the implementation plan a trusted, capable agent executes) or a Research (what was investigated, found and recommended). Invoked as `/artefact plan`, `/artefact research`, or `/artefact plan research` for both. Publish a Plan only when the user explicitly asks for one; it is not how an agent makes a plan for its own work (a markdown file, another skill such as superpowers:writing-plans, or a list in the reply does that). Not needed for an answer that fits in the reply.
 ---
 
 <what-to-do>
@@ -9,22 +9,12 @@ The argument picks the Kind: `plan`, `research`, or both (publish the Research f
 
 An Artefact is **not** a summary of the conversation, nor a copy of walk-with-me or qfd output. It carries what is new: sequence, effort, risk and verification for a Plan; evidence and a recommendation for a Research. Anything already written down (CONTEXT.md, DESIGN.md, ADRs, a Remanso note) is cited as a **Basis**, never restated.
 
-## When an Artefact is worth it
+## When to publish
 
-Publish one when at least one of these holds:
+- **Plan: only on the user's explicit ask** (`/artefact plan`, or they ask for a Plan Artefact). When you, or another skill, need a plan, don't reach for this skill: write it in markdown, use the skill that fits (superpowers:writing-plans, …), or put it in the reply. Keep it as light as the work allows.
+- **Research**: when it will be reused: Findings someone will rely on later, Options that were compared, or numbers that were measured. Not for an answer that fits in the reply.
 
-- **The work is handed off**: another agent, or a later session, will carry it out or build on it.
-- **A Plan has real structure**: several Steps whose order matters, more than one Area, or a Decision or Risk Julien should see before the work starts.
-- **A Research will be reused**: Findings someone will rely on later, Options that were compared, or numbers that were measured.
-
-It is not necessary when:
-
-- **The change is small enough to do now**: a fix, a rename, one obvious Step in one file. Do the work instead.
-- **The answer fits in the reply**: a lookup, a factual question, a one-paragraph explanation.
-- **It would restate a document**: the sequencing and reasons are already in a DESIGN.md, an ADR or a Remanso note. Point to that document.
-- **The Steps are not known yet**: the work is still being understood. Run `/walk-with-me` or `/qfd` first.
-
-If the user asked for an Artefact and it falls in the second list, say so in one line and publish it anyway: the call is theirs.
+If the user asks for an Artefact that looks unnecessary (the change is small enough to do now, it would restate a DESIGN.md, ADR or Remanso note, or the Steps are not known yet and `/walk-with-me` or `/qfd` should come first), say so in one line and publish it anyway: the call is theirs.
 
 ## 1. Check access
 
