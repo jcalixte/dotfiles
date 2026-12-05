@@ -131,6 +131,17 @@ Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`.
 
+**Zed format-on-save** — merge `templates/zed-gleam.json` into the project-root `.zed/settings.json`, creating the file when the project has none:
+
+```bash
+mkdir -p .zed && [ -f .zed/settings.json ] || echo '{}' > .zed/settings.json
+jq -s '.[0] * .[1]' .zed/settings.json <skill-dir>/templates/zed-gleam.json > .zed/settings.json.tmp && mv .zed/settings.json.tmp .zed/settings.json
+```
+
+It adds a `Gleam` entry under `languages` and leaves the oxfmt entries for TS/JS/Vue alone. On save Zed pipes the buffer through `gleam format --stdin`, the same formatter as `gleam format` on the command line. The file sits at the repo root, not in `backend/`, because Zed reads `.zed/settings.json` from the folder it opened. Zed needs its Gleam extension installed to recognise `.gleam` files at all. If `jq` fails because the file has comments, add the `Gleam` entry by hand.
+
+Run `gleam format` in `backend/` before committing so the first commit is already formatted.
+
 ## Step 5 — docker-compose (if backend)
 
 Copy `templates/docker-compose.yml` to the project root. Substitute `<APP_NAME>`. If no SQLite, remove the `volumes:` block and the `data/` mount from `api`.
@@ -341,6 +352,7 @@ If anything in Step 8 fails (missing token, API error, repo URL mismatch in Cool
 - `templates/tailwind-style.css` — Tailwind v4 + DaisyUI import (font import ordered first), with `{{PRIMARY_COLOR}}` placeholder.
 - `templates/icons-readme.md` — README dropped into `src/assets/icons/` to document the icon folder.
 - `templates/zed-settings.json` — copied verbatim to `.zed/settings.json`; points Zed's format-on-save at project-local oxfmt for TS/JS/Vue so editor saves match `.oxfmtrc.json` (no semicolons).
+- `templates/zed-gleam.json` — merged into `.zed/settings.json` when there is a backend; makes Zed format `.gleam` files on save with `gleam format --stdin`.
 - `coolify-checklist.md` — printable per-app checklist with `{{PLACEHOLDERS}}`.
 
 </supporting-info>
