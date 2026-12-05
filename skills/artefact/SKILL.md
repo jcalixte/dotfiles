@@ -15,9 +15,9 @@ An Artefact is **not** a summary of the conversation, nor a copy of walk-with-me
 
 ## 2. Gather, don't re-ask
 
-- **project**: the repo name of the work, kebab-case (`basename` of the git remote).
-- **repo**: the repository's web URL, from `git remote get-url origin` rewritten to https (drop the user, the ssh port and `.git`: `ssh://git@git.apoena.dev:22222/julien/artefacts.git` → `https://git.apoena.dev/julien/artefacts`). This skill runs from any checkout, so the name alone does not say which repository the work is in. Always set it on a Plan (the API rejects a Plan without it). Set it on a Research only when its Question is about that repository; leave it out for Research that is not about a codebase.
-- **slug**: kebab-case and stable. Publishing the same `project/slug` again creates a new **Revision**, so reuse the slug when revising and pick a new one for new work. List what exists with `curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" $ARTEFACTS_URL/api/artefacts`.
+- **repo**: the repository's web URL, from `git remote get-url origin` rewritten to https (drop the user, the ssh port and `.git`: `ssh://git@git.apoena.dev:22222/julien/artefacts.git` → `https://git.apoena.dev/julien/artefacts`). It must be exactly `https://host/owner/name`; that is the **Project** the Artefact is filed under. Always set it on a Plan (the API rejects a Plan without it). Set it on a Research only when its Question is about that repository; leave it out for Research that is not about a codebase.
+- **slug**: kebab-case, a readable name for the work. It appears in the URL but does not identify the Artefact.
+- **key**: the 7-character **Key** the API gave the Artefact on its first publish. Leave it out for new work. To publish a new **Revision**, send the Key of the Artefact you are revising: it is the tail of its URL (`…/pagination-3lbq2k7` → `3lbq2k7`) and is printed in its Agent projection. With a Key you may change the `slug` or the `repo`, and old links keep working. Do not list the existing Artefacts first: the publish call tells you if the slug is taken.
 - **Basis**: look for `CONTEXT.md`, `DESIGN.md`, `docs/adr/*`. Cite them as `{"id":"B1","ref":"docs/adr/0002-x.md@<short sha>"}` using `git log -1 --format=%h -- <file>`. Cite Remanso notes as `{"id":"B2","url":"https://remanso.space/..."}`.
 - Read the code the Plan touches so Areas are real paths and Steps are executable.
 
@@ -57,24 +57,26 @@ curl -sS -X POST "${ARTEFACTS_URL:-https://artefacts.apoena.dev}/api/artefacts" 
   --data-binary @/tmp/artefact-<slug>.json
 ```
 
-- `201` returns `{revision, url, warnings}`. Fix any warning that points at a real gap and republish.
+- `201` returns `{key, revision, url, warnings}`. Fix any warning that points at a real gap and republish with that `key`.
 - `400`/`422` returns `{"problems": [...]}` with exact paths. Fix every one and re-POST.
-- `409` means the slug already belongs to the other Kind: pick another slug.
+- `409` with `existing: {key, kind, title}` means you sent no `key` and the slug is already taken in that Project. If `existing` is the Artefact you meant to revise, re-POST with its `key`; otherwise pick another slug. Never add a Revision to work that is not yours to revise.
+- `409` without `existing` means the `key` belongs to an Artefact of the other Kind.
+- `404` means no Artefact has that `key`.
 
 ## 5. Hand off
 
 Print, and stop there. Starting the implementing agent is the user's call.
 
 ```
-Reader:  https://artefacts.apoena.dev/<project>/<slug>
+Reader:  https://artefacts.apoena.dev<url>
 Repo:    <repo>
 Handoff: In the repository <repo>:
-         Implement the Plan `<project>/<slug>` revision <n>. Read it with
-         curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" "$ARTEFACTS_URL/api/artefacts/<project>/<slug>?view=agent"
+         Implement the Plan `<slug>` (Key <key>) revision <n>. Read it with
+         curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" "$ARTEFACTS_URL/api/artefacts/<key>?view=agent"
          and report Progress as its last section says.
 ```
 
-For a Research, the handoff line says "Read the Research …" instead, and the `Repo:` line and "In the repository" prefix appear only if it has a `repo`.
+`<url>` is the `url` the publish returned. For a Research, the handoff line says "Read the Research …" instead, and the `Repo:` line and "In the repository" prefix appear only if it has a `repo`.
 
 </what-to-do>
 
@@ -82,7 +84,7 @@ For a Research, the handoff line says "Read the Research …" instead, and the `
 
 ## Language
 
-Use these terms verbatim (glossary: https://git.apoena.dev/julien/artefacts/src/branch/main/CONTEXT.md): Artefact, Kind, Plan, Research, Revision, Basis, Goal, Decision, Step, Size, Check, Risk, Area, Question, Finding, Source, Datum, Option, Criterion, Gap, Recommendation, Agent projection, Progress.
+Use these terms verbatim (glossary: https://git.apoena.dev/julien/artefacts/src/branch/main/CONTEXT.md): Artefact, Kind, Plan, Research, Project, Key, Slug, Revision, Basis, Goal, Decision, Step, Size, Check, Risk, Area, Question, Finding, Source, Datum, Option, Criterion, Gap, Recommendation, Agent projection, Progress.
 
 ## Implementing a Plan (for the agent that receives the handoff)
 
