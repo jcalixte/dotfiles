@@ -46,6 +46,7 @@ A `[[feature]]` takes no `parent`, `weeks` or `reestimate_weeks` in v4: the pars
 | `weeks` | integer ≥ 1 | Planned Duration. **Required** on a Step without Steps. |
 | `reestimate_weeks` | array of integers ≥ 1 | Re-estimated Durations, each longer than the one before (and than `weeks`). |
 | `start` | date | Required on the Feature's first leaf Step (the anchor); on a later leaf Step it **unlinks** it. |
+| `with` | non-empty string | Name of an earlier Step of the **same Feature** this leaf Step **starts alongside** (parallel work). Not with `start`. |
 | `delivered` | date | The week it actually shipped (Step without Steps only). Omit while in flight. |
 | `learning`, `status`, `problem`, `countermeasure` | as on a Feature | Same rules as on a Feature. |
 
@@ -61,11 +62,12 @@ Write nesting as `[[step]]` blocks that name their Feature with `feature`; never
 | --- | --- | --- |
 | Feature without Steps | `start`, `original`, `reestimates`, `delivered` | `weeks`, `reestimate_weeks`, `parent` |
 | Feature with Steps | `original` (optional — the promise), `status`, `problem`, `countermeasure`, `learning`, `area` | `start`, `reestimates`, `delivered` — all derived |
-| Step without Steps | `weeks` (required), `reestimate_weeks`, `delivered`; `start` to unlink | `original`, `reestimates`, `area` |
-| Step with Steps | `status`, `problem`, `countermeasure`, `learning` | `start`, `delivered`, `weeks`, `reestimate_weeks` — all derived |
+| Step without Steps | `weeks` (required), `reestimate_weeks`, `delivered`; `start` to unlink, or `with` | `original`, `reestimates`, `area` |
+| Step with Steps | `status`, `problem`, `countermeasure`, `learning` | `start`, `with`, `delivered`, `weeks`, `reestimate_weeks` — all derived |
 | First leaf Step of a Feature | as a Step without Steps, plus `start` (required) — the anchor | — |
 
 - A **later leaf Step with its own `start`** starts that week whatever its predecessor does (overlap or gap allowed); its predecessor's slips no longer reach it, and the chain carries on from it. To unlink a Step that has Steps, set `start` on its first leaf Step.
+- **Parallel Steps: use `with`, not `start`.** A leaf Step with `with = "<earlier Step>"` starts the week that Step starts and moves with the chain (a slip before it moves both); the Step after them waits for whichever ends later. Prefer it over a `start` date whenever two Steps run side by side (e.g. iOS and Android after a shared Spec).
 - A Feature's or Step's dates are derived from its Steps: start = earliest Step's, Original Estimate = latest Step's, delivered once every Step is.
 - **Keep a Feature's `original` when you break it into Steps** if it was already committed: it stays the promise on-time/late is judged against, and Steps forecast past it show the Feature slipping. Omit it only when the Steps' plan is the commitment.
 - `parent` names a Step of the same Feature (not a Feature, not a Step of another Feature).
