@@ -70,6 +70,19 @@ The dramatic countdown pattern. AI builds tension by negating two or more things
 - "Not ten. Not fifty. Five hundred and twenty-three lint violations across 67 files."
 - "not recklessly, not completely, but enough"
 
+### "And Nothing Else."
+
+The finality tag: a sentence that has already made its claim, then closes on a short phrase insisting the claim is complete. The tag adds a drumbeat and no information. Family: "and nothing else", "and nothing more", "nothing more, nothing less", "no more, no less", "and that's it", "that's all", "and only that", "full stop", "period", "end of story". It also shows up as its own fragment after the sentence ("Nothing else.", "That's it.").
+
+Test: delete the tag. If the sentence says the same thing, the tag was decoration. When exclusivity is the actual point, put "only" inside the sentence and name what is excluded, so the reader learns something: "`<>` only joins Strings; an Int has to go through `int.to_string` first."
+
+**Avoid patterns like:**
+- "`<>` joins two Strings and nothing else."
+- "Annotations are a courtesy to the reader and nothing more."
+- "Read the two signatures and nothing else."
+- "It does one thing. That's it."
+- "The function returns a Result, full stop."
+
 ### "The X? A Y."
 
 Self-posed rhetorical questions answered immediately in the next sentence or clause. The model asks a question nobody was asking, then answers it for dramatic effect. Thinks this is the epitome of great writing.
