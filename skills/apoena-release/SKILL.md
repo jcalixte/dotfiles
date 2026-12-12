@@ -52,18 +52,25 @@ Never move, delete or re-push an existing tag: a published version is final. To 
 
 ## Step 5 — Watch the release workflow
 
-Owner/repo comes from `git remote get-url origin` (`ssh://git.apoena.dev:22222/<owner>/<repo>.git`). Call the Gitea API with `curl` and `$TEA_TOKEN` (the installed `tea` has no `api` subcommand). A build takes about **10 minutes** (Flutter install, tests, signed APK).
+Owner/repo comes from `git remote get-url origin` (`ssh://git.apoena.dev:22222/<owner>/<repo>.git`). Call the Gitea API with `curl` and `$TEA_TOKEN` (the installed `tea` has no `api` subcommand). Build time depends on the App: a native App takes about 3 minutes, a Flutter App longer (it installs Flutter). Never quote a fixed figure: tell the user the time this App's last runs took (the second command in item 1).
 
 **Never block on it.** A foreground Bash loop of several minutes gets cut off when the session ends, and its outcome is lost. Instead:
 
-1. Find the run ID once, right after the tag push. The newest push run is the tag's (`head_branch` is null in this Gitea, so don't filter on it); check that its `created_at` is after the push:
+1. Find the run ID once, right after the tag push. The newest push run is the tag's (this Gitea returns no `head_branch` and no `created_at`, so don't use them); check that its `path` ends with `@refs/tags/vX.Y.Z`:
 
    ```bash
    G=https://git.apoena.dev/api/v1; H="Authorization: token $TEA_TOKEN"
-   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs?limit=1" | jq -r '.workflow_runs[0] | "\(.id) \(.created_at) \(.status)"'
+   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs?limit=1" | jq -r '.workflow_runs[0] | "\(.id) \(.path) \(.started_at) \(.status)"'
    ```
 
-   If it prints an error or nothing, stop and fix the call.
+   If it prints an error or nothing, or the `path` names another ref, stop and fix the call.
+
+   Then read how long the last runs took, in seconds, and quote that as the expected time:
+
+   ```bash
+   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs?limit=6" \
+     | jq -r '.workflow_runs[] | select(.status == "completed") | "\(.id) \(.conclusion) \(((.completed_at // .updated_at) | fromdate) - (.started_at | fromdate))s"'
+   ```
 
 2. Watch it with the **Monitor** tool (load it with ToolSearch `select:Monitor`), `timeout_ms` 1200000. The script prints only when the run ends, then exits:
 
