@@ -1,0 +1,39 @@
+# {{NAME}} dev tasks — run `just` to list them.
+
+tap := env_var_or_default("APP_TAP", justfile_directory() / ".." / "homebrew-tap")
+
+_default:
+    @just --list
+
+# Format and the pure rules.
+test:
+    swift format lint --strict --recursive Sources Tests Package.swift
+    swift test
+
+# "build/{{NAME}}.app", signed with whatever identity this keychain holds.
+build:
+    ./scripts/build.sh debug
+
+# Build and open the app.
+run: build
+    open "build/{{NAME}}.app"
+
+# Build, copy to /Applications, launch.
+install:
+    ./scripts/install.sh
+
+# Resources/AppIcon.icns from Resources/AppIcon.svg. Commit both.
+icon:
+    ./scripts/icon.sh
+
+# Signed with the Developer ID, notarized, stapled, zipped.
+release:
+    ./scripts/release.sh
+
+# Bump Info.plist, build, notarize, tag, release, cask: `just publish patch` (minor, major, or X.Y.Z).
+publish version notes="":
+    APP_TAP="{{tap}}" ./scripts/publish.sh {{version}} {{notes}}
+
+# The half after the zip, for a release whose notarization outlived the wait.
+ship version notes="":
+    APP_TAP="{{tap}}" ./scripts/publish.sh --ship-only {{version}} {{notes}}
