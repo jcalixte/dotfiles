@@ -45,6 +45,7 @@ The API rejects structural gaps (every Step verified by a Check, every Decision 
 - **Decisions** are only choices made for *this* work, each with the real alternatives it rejected and why. A choice an ADR already made is a Basis on the Step, not a Decision.
 - **Steps** are sized S/M/L and executable by a capable agent without asking you anything. Add `do` only where the title isn't enough. Keep each Step one reviewable change.
 - **Checks** are commands wherever possible (`run`), with an observable `expect`.
+- **UI Steps name their design skills in `do`.** A Step that creates or reshapes a page, screen or component starts its `do` with `/product-design` (one aesthetic direction, hierarchy, WCAG 2.2 AA, self-review at 360/768/1440px). A Step that adds or changes transitions, enter/exit, hover/press feedback, loading states or scroll behaviour starts with `/motion-design`. When several UI Steps each add motion, put the motion in one `/motion-design` Step `after` them that `touches` their Areas, so it is tuned once and stays consistent. Backend-only Plans name neither.
 - **Risks**: only real ones, rated 1–3 for likelihood and impact, each mitigated by a Step or Check where possible.
 - **The last Step is a quality pass**, so comments and prose agents add while implementing get cleaned once, over the whole diff. It comes `after` every Step nothing else depends on, `touches` every Area, and has its own Check:
 
