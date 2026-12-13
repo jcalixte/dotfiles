@@ -21,7 +21,7 @@ Stop and tell the user if any fails:
 - Its last step runs `pin-release.mjs` (`grep -q pin-release.mjs .gitea/workflows/release.yml`). An older workflow calls Coolify with `force=true` and a Coolify token that is gone: replace that step with the one in `apoena-android-app/templates/release.yml` (App ID in place of `{{APP_ID}}`), commit `ci(release): pin the Release in the Store's apps.yaml` and push before you tag.
 - On `main`, working tree clean, and `main` is pushed (`git fetch -q && git status -sb` shows no ahead/behind). If `main` is behind origin, stop: don't pull or rebase on the user's behalf.
 - There are commits since the last tag (`git describe --tags --abbrev=0`). Nothing new → nothing to release.
-- Unit tests pass: `flutter test` when `pubspec.yaml` exists (a Flutter App), else `./gradlew -q :app:testDebugUnitTest`.
+- Unit tests pass: `./gradlew -q :app:testDebugUnitTest`.
 
 ## Step 3 — Pick the version (semver)
 
@@ -52,7 +52,7 @@ Never move, delete or re-push an existing tag: a published version is final. To 
 
 ## Step 5 — Watch the release workflow
 
-Owner/repo comes from `git remote get-url origin` (`ssh://git.apoena.dev:22222/<owner>/<repo>.git`). Call the Gitea API with `curl` and `$TEA_TOKEN` (the installed `tea` has no `api` subcommand). Build time depends on the App: a native App takes about 3 minutes, a Flutter App longer (it installs Flutter). Never quote a fixed figure: tell the user the time this App's last runs took (the second command in item 1).
+Owner/repo comes from `git remote get-url origin` (`ssh://git.apoena.dev:22222/<owner>/<repo>.git`). Call the Gitea API with `curl` and `$TEA_TOKEN` (the installed `tea` has no `api` subcommand). Build time depends on the App (about 3 minutes). Never quote a fixed figure: tell the user the time this App's last runs took (the second command in item 1).
 
 **Never block on it.** A foreground Bash loop of several minutes gets cut off when the session ends, and its outcome is lost. Instead:
 
@@ -105,7 +105,7 @@ The APK lands before the last step ("Pin the Release in the Store"), so an attac
 
 ## Step 6 — Confirm the Store lists it
 
-The app ID is `applicationId` in `app/build.gradle.kts` (`android/app/build.gradle.kts` in a Flutter App). The workflow's last step commits `version: vX.Y.Z` to the Store's `apps.yaml`; the Store rebuild takes about 40 s after the run ends.
+The app ID is `applicationId` in `app/build.gradle.kts`. The workflow's last step commits `version: vX.Y.Z` to the Store's `apps.yaml`; the Store rebuild takes about 40 s after the run ends.
 
 ```bash
 curl -fsS https://store.apoena.dev/fdroid/repo/index-v2.json \
