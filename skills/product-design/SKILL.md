@@ -53,6 +53,8 @@ visually distinctive, usable, accessible, and production-ready. Work in this ord
   Measure it, do not eyeball it (in a Tailwind + DaisyUI app, use the
   `daisyui-contrast` skill).
 - Everything works with the keyboard, with a visible focus ring and logical tab order.
+- Esc always closes the topmost overlay (modal, dialog, popover, menu, drawer, toast
+  with focus) and returns focus to the element that opened it.
 - Touch targets are at least 44×44px. Never convey meaning through color alone.
 - Respect `prefers-reduced-motion` and `prefers-color-scheme`. Give images meaningful
   alt text.
