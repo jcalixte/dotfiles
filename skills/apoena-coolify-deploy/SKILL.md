@@ -79,15 +79,10 @@ If non-2xx → print the response and tell the user the app exists in Coolify bu
 DUUID=$(curl -fsSL -X POST "https://platform.apoena.dev/api/v1/deploy?uuid=$APP_UUID&force=false"   -H "Authorization: Bearer $COOLIFY_API_TOKEN" | jq -r '.deployments[0].deployment_uuid')
 ```
 
-Don't just fire-and-forget — **poll the deployment to a terminal state** (run the poll loop as a background command so its `sleep` is allowed), then confirm the live site:
+Don't just fire-and-forget: **wait for the deployment to end**, then confirm the live site. Run `wait-deploy.sh` (next to this file) as a background Bash command (`run_in_background: true`, `timeout` 900000) and end the turn or keep working; the harness brings you back when it exits. It sleeps once for the app's usual deploy time (2 min on a first deploy), then checks every 15 s; exit 0 = `finished`, 1 = `failed`/`cancelled*` (prints the last log lines), 2 = still running after 10 min. Don't write your own `sleep` loop.
 
 ```bash
-for i in $(seq 1 90); do
-  ST=$(curl -sS -H "Authorization: Bearer $COOLIFY_API_TOKEN" "https://platform.apoena.dev/api/v1/deployments/$DUUID" | jq -r '.status')
-  case "$ST" in finished|failed|error|cancelled) break ;; esac
-  sleep 5
-done
-echo "deploy: $ST"
+~/.claude/skills/apoena-coolify-deploy/wait-deploy.sh "$APP_UUID" "$DUUID"
 # on failure, decode logs to diagnose (git-URL truncation from 1b is the most common cause):
 #   curl ... /deployments/$DUUID | jq -r '.logs | fromjson | .[] | "[\(.type)] \(.output)"' | tail -20
 # on success, verify HTTPS + cert:
