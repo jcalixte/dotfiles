@@ -1,12 +1,12 @@
 ---
-description: Checklist of common AI writing tells to avoid when writing or editing prose — docs, READMEs, blog posts, PR descriptions, reports. Apply when producing or reviewing any human-facing prose.
+description: Checklist of common AI writing tells to avoid when writing or editing prose: docs, READMEs, blog posts, PR descriptions, reports. Apply when producing or reviewing any human-facing prose.
 ---
 
 # AI Writing Tropes to Avoid
 
 Source: [tropes.fyi](https://tropes.fyi) by [ossama.is](https://ossama.is)
 
-When writing or editing prose, avoid the patterns below. Any one of them used once may be fine — the problem is when several appear together or one is used repeatedly. Write like a human: varied, imperfect, specific.
+When writing or editing prose, avoid the patterns below. Any one of them used once may be fine. The problem is when several appear together or one is used repeatedly. Write like a human: varied, imperfect, specific.
 
 ---
 
@@ -130,7 +130,7 @@ Tacking a present participle ("-ing") phrase onto the end of a sentence to injec
 
 ### False Ranges
 
-Using "from X to Y" constructions where X and Y aren't on any real scale. In legitimate use, "from X to Y" implies a spectrum with a meaningful middle. AI uses it as a fancy way to list two loosely related things. "From innovation to cultural transformation" -- what's in between???? Nothing!
+Using "from X to Y" constructions where X and Y aren't on any real scale. In legitimate use, "from X to Y" implies a spectrum with a meaningful middle. AI uses it as a fancy way to list two loosely related things. "From innovation to cultural transformation": what's in between???? Nothing!
 
 **Avoid patterns like:**
 - "From innovation to implementation to cultural transformation."
@@ -199,7 +199,7 @@ Simulated self-awareness or honesty that reads as performative. The model preten
 
 ### "The Truth Is Simple"
 
-Asserting that something is obvious, clear or simple instead of actually proving it. If you have to tell the reader your point is clear, it very likely isn't. Also includes the dramatic reveal variant: "but none of them is the real story. The real story is..." -- claiming privileged insight while waving away everything before it.
+Asserting that something is obvious, clear or simple instead of actually proving it. If you have to tell the reader your point is clear, it very likely isn't. Also includes the dramatic reveal variant: "but none of them is the real story. The real story is...", claiming privileged insight while waving away everything before it.
 
 **Avoid patterns like:**
 - "The reality is simpler and less flattering"
@@ -226,7 +226,7 @@ The pedagogical voice that assumes the reader needs hand-holding. AI defaults to
 
 ### Vague Attributions
 
-Attributing claims to unnamed authorities instead of being specific. AI loves to invoke "experts", "observers", "industry reports", and "several publications" without naming anyone. It also inflates the quantity of sources -- presenting what one person said as a widely held view, or writing "several publications have cited" when it means two. If you can't name the expert, you don't have a source.
+Attributing claims to unnamed authorities instead of being specific. AI loves to invoke "experts", "observers", "industry reports", and "several publications" without naming anyone. It also inflates the quantity of sources, presenting what one person said as a widely held view, or writing "several publications have cited" when it means two. If you can't name the expert, you don't have a source.
 
 **Avoid patterns like:**
 - "Experts argue that this approach has significant drawbacks."
@@ -235,7 +235,7 @@ Attributing claims to unnamed authorities instead of being specific. AI loves to
 
 ### Invented Concept Labels
 
-AI clusters invented compound labels that sound analytical without being grounded. It appends abstract problem-nouns (paradox, trap, creep, divide, vacuum, inversion) to domain words — "supervision paradox", "acceleration trap", "workload creep" — and uses them as if they're established, rigorously defined terms. They function as rhetorical shorthand: name a thing, skip the argument. Multiple such labels in the same piece is a strong signal of AI slop.
+AI clusters invented compound labels that sound analytical without being grounded. It appends abstract problem-nouns (paradox, trap, creep, divide, vacuum, inversion) to domain words ("supervision paradox", "acceleration trap", "workload creep") and uses them as if they're established, rigorously defined terms. They function as rhetorical shorthand: name a thing, skip the argument. Multiple such labels in the same piece is a strong signal of AI slop.
 
 **Avoid patterns like:**
 - "the supervision paradox"
@@ -246,14 +246,19 @@ AI clusters invented compound labels that sound analytical without being grounde
 
 ## Formatting
 
-### Em-Dash Addiction
+### Dashes and Middle Dots
 
-Compulsive overuse of em dashes for dramatic pauses, parenthetical asides and pivot points. A human writer might use 2-3 per piece (and naturally); AI will use 20+.
+Dashes used for dramatic pauses, parenthetical asides and pivot points, in any form: the em dash (—), the en dash (–), the double hyphen (--) and the spaced hyphen ( - ). Swapping one dash for another doesn't hide anything; readers now take the dash itself as a sign of AI writing. The middle dot (·) used as a separator is the same tell.
+
+Aim for none. Rewrite the sentence instead: a comma or parentheses for an aside, a colon before an explanation, a full stop for a pivot. Separate items with commas, or put them on separate lines. Hyphens inside compound words ("well-known", "read-only") and in number ranges ("pages 10-20") are fine.
 
 **Avoid patterns like:**
 - "The problem -- and this is the part nobody talks about -- is systemic."
 - "The tinkerer spirit didn't die of natural causes -- it was bought out."
 - "Not recklessly, not completely -- but enough -- enough to matter."
+- "The fix was simple — restart the worker"
+- "Deploys are slow - the cache is cold on every run"
+- "Docs · API · Changelog" as a separator line, or "v2.1 · 3 min read" in a byline
 
 ### Bold-First Bullets
 
@@ -266,7 +271,7 @@ Every bullet point or list item starts with a bolded phrase or sentence. Extreme
 
 ### Unicode Decoration
 
-Use of unicode arrows (->), smart/curly quotes, and other special characters that can't be easily typed on a standard keyboard. Real writers typing in a text editor produce straight quotes and -> or =>. Claude in particular loves the -> arrow.
+Use of unicode arrows (->), smart/curly quotes, and other special characters that can't be easily typed on a standard keyboard. Real writers typing in a text editor produce straight quotes and -> or =>. Claude in particular loves the -> arrow. Dashes and middle dots have their own entry above.
 
 **Avoid patterns like:**
 - "Input -> Processing -> Output"
@@ -279,7 +284,7 @@ Use of unicode arrows (->), smart/curly quotes, and other special characters tha
 
 ### Fractal Summaries
 
-"What I'm going to tell you; what I'm telling you; what I just told you" -- applied at every level of the document. Every subsection gets a summary. Every section gets a summary. The document itself gets a summary.
+"What I'm going to tell you; what I'm telling you; what I just told you", applied at every level of the document. Every subsection gets a summary. Every section gets a summary. The document itself gets a summary.
 
 **Avoid patterns like:**
 - "In this section, we'll explore... [3000 words later] ...as we've seen in this section."
