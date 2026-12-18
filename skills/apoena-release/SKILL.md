@@ -72,24 +72,22 @@ Owner/repo comes from `git remote get-url origin` (`ssh://git.apoena.dev:22222/<
      | jq -r '.workflow_runs[] | select(.status == "completed") | "\(.id) \(.conclusion) \(((.completed_at // .updated_at) | fromdate) - (.started_at | fromdate))s"'
    ```
 
-2. Watch it with the **Monitor** tool (load it with ToolSearch `select:Monitor`), `timeout_ms` 1200000. The script prints only when the run ends, then exits:
+2. Follow the job log with `tea`, as a **background** Bash command (`run_in_background: true`, `timeout` 1500000). It exits by itself when the job ends (queued jobs too), and the harness brings you back. Don't write a `while true; sleep` loop or a Monitor for this:
+
+   ```bash
+   tea actions runs logs <id> --repo $OWNER/$REPO --login apoena --follow > /tmp/run-<id>.log 2>&1; tail -3 /tmp/run-<id>.log
+   ```
+
+   Keep working (or end the turn) while it runs. It ends on job end *or* on one API error, so always read the outcome afterwards:
 
    ```bash
    G=https://git.apoena.dev/api/v1; H="Authorization: token $TEA_TOKEN"; RUN=<id>
-   while true; do
-     R=$(curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs/$RUN" || echo '{}')
-     S=$(jq -r '.status // "curl-error"' <<<"$R")
-     if [ "$S" = completed ]; then
-       echo "run $(jq -r .conclusion <<<"$R")"
-       curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs/$RUN/jobs" \
-         | jq -r '.jobs[].steps[] | select(.conclusion != "success" and .conclusion != "skipped") | "step \(.name): \(.conclusion)"'
-       exit 0
-     fi
-     sleep 30
-   done
+   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs/$RUN" | jq -r '"\(.status) \(.conclusion)"'
+   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs/$RUN/jobs" \
+     | jq -r '.jobs[].steps[] | select(.conclusion != "success" and .conclusion != "skipped") | "step \(.name): \(.conclusion)"'
    ```
 
-   Keep working (or end the turn) while it runs; the notification brings you back. If the Monitor expires, re-arm it once; a run past 25 minutes is stuck: link the run and stop.
+   Still `in_progress`/`queued` → the follow died on an API error: start it again once. A run past 25 minutes is stuck: link the run and stop. On failure, `/tmp/run-<id>.log` holds the full log; grep it instead of fetching it again. If a run ever has several jobs, `--follow` needs `--job <job id>` (from the jobs call).
 
 Use `actions/runs/<id>` (`status` + `conclusion`) and `actions/runs/<id>/jobs` (one line per step). Don't use `actions/tasks`: its `status` lags and says `running` after the run has ended.
 
