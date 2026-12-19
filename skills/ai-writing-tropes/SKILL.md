@@ -61,25 +61,26 @@ The "It's not X -- it's Y" pattern, often with an em dash. The single most commo
 - "Feeding isn't nutrition. It's dialysis."
 - "Half the bugs you chase aren't in your code. They're in your head."
 
-### "Not X. Not Y. Just Z."
+### Negation Stacking
 
-The dramatic countdown pattern. AI builds tension by negating two or more things before revealing the actual point. Creates a false sense of narrowing down to the truth.
+Defining something by piling up what it is not. AI lines up two or more negations ("not", "no", "without", "neither") and gets its rhythm from the repetition. Whatever they negate, the shape is the same, and it comes in three variants.
 
-**Avoid patterns like:**
+The countdown: negations that build to a reveal, as separate sentences or inside one sentence, with "just", "only" or "but" introducing the real point. It's a false narrowing down to the truth.
 - "Not a bug. Not a feature. A fundamental design flaw."
 - "Not ten. Not fifty. Five hundred and twenty-three lint violations across 67 files."
 - "not recklessly, not completely, but enough"
+- "No length and no index, only a pattern."
+- "no database, no provider call, just the cookie signature"
 
-### "No X, and No Y."
-
-The doubled negation: a sentence opens on a negation, then tacks on ", and no ..." (or ", no ...") that restates it in a more dramatic way, often as a stock idiom ("no looking back", "no turning back", "no excuses", "no shortcuts", "no strings attached"). The second clause rarely names a separate thing. It's there for rhythm, like the finality tag below.
-
-Test: delete the second negation. If the reader loses nothing, or the next sentence already says it, cut it. If both negations carry information, state them plainly: "The hints are hidden and the lesson is closed."
-
-**Avoid patterns like:**
+The doubled negation: a negation, then ", and no ..." restating it more dramatically, often with a stock idiom ("no looking back", "no turning back", "no excuses", "no shortcuts", "no strings attached") or a vague tag ("and nothing you could increment anyway").
 - "No hints here, and no looking back."
 - "No setup, and no surprises."
 - "No config files, no boilerplate."
+
+The absence pile: describing a thing as a list of what it lacks instead of saying what it does.
+- "no `any`, no `as`, no `null` and no implicit conversion"
+
+Test: say what the thing does or is, in a positive sentence. Keep a negation only when the reader expects the missing thing (a TypeScript reader expects `null`), and then name what happens instead: "Gleam has no `null`; a value can only be missing when its type is `Option`." Cut any negation that repeats the one before it or that the next sentence already covers. One justified "no X and no Y" in a piece is fine. In every paragraph it becomes a drumbeat.
 
 ### "And Nothing Else."
 
