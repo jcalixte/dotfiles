@@ -70,6 +70,17 @@ The dramatic countdown pattern. AI builds tension by negating two or more things
 - "Not ten. Not fifty. Five hundred and twenty-three lint violations across 67 files."
 - "not recklessly, not completely, but enough"
 
+### "No X, and No Y."
+
+The doubled negation: a sentence opens on a negation, then tacks on ", and no ..." (or ", no ...") that restates it in a more dramatic way, often as a stock idiom ("no looking back", "no turning back", "no excuses", "no shortcuts", "no strings attached"). The second clause rarely names a separate thing. It's there for rhythm, like the finality tag below.
+
+Test: delete the second negation. If the reader loses nothing, or the next sentence already says it, cut it. If both negations carry information, state them plainly: "The hints are hidden and the lesson is closed."
+
+**Avoid patterns like:**
+- "No hints here, and no looking back."
+- "No setup, and no surprises."
+- "No config files, no boilerplate."
+
 ### "And Nothing Else."
 
 The finality tag: a sentence that has already made its claim, then closes on a short phrase insisting the claim is complete. The tag adds a drumbeat and no information. Family: "and nothing else", "and nothing more", "nothing more, nothing less", "no more, no less", "and that's it", "that's all", "and only that", "full stop", "period", "end of story". It also shows up as its own fragment after the sentence ("Nothing else.", "That's it.").
