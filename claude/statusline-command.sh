@@ -29,7 +29,7 @@ fi
 
 # Time: hour:minute am/pm  (mirrors %D{%L:%M} %D{%p})
 time_hm=$(date +"%l:%M" | tr -d ' ')
-time_ampm=$(date +"%p" | tr '[:upper:]' '[:lower:]')
+time_ampm=$(LC_TIME=C date +"%p" | tr '[:upper:]' '[:lower:]')
 
 # Token usage percentage
 used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
@@ -55,7 +55,7 @@ fi
 if [ -n "$used_pct" ]; then
   bar_width=10
   # Round to nearest integer
-  pct_int=$(printf '%.0f' "$used_pct")
+  pct_int=$(LC_NUMERIC=C printf '%.0f' "$used_pct")
   filled=$(( pct_int * bar_width / 100 ))
   empty=$(( bar_width - filled ))
 
