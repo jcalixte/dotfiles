@@ -15,6 +15,11 @@
     ~/.claude/settings.json: claude/settings.json
     ~/.claude/statusline-command.sh: claude/statusline-command.sh
     ~/.claude/skills: skills
+    # Zed: file by file, since Zed writes its own state (prompts, conversations) in ~/.config/zed
+    ~/.config/zed/settings.json:
+      path: zed/settings.json
+      create: true
+    ~/.config/zed/keymap.json: zed/keymap.json
     ~/.config/zed/snippets: zed/snippets
     ~/bin:
       path: bin/

@@ -1,0 +1,55 @@
+[
+  {
+    "context": "Editor",
+    "bindings": {
+      "alt-space": "editor::ShowCompletions",
+    },
+  },
+  {
+    "context": "Editor && extension == md",
+    "bindings": {
+      "cmd-shift-v": [
+        "task::Spawn",
+        {
+          "task_name": "Paste image from clipboard",
+        },
+      ],
+    },
+  },
+  {
+    "context": "Editor && extension == md",
+    "unbind": {
+      "cmd-shift-v": "markdown::OpenPreview",
+    },
+  },
+  {
+    "context": "vim_mode == visual",
+    "bindings": {
+      "shift-s": "vim::PushAddSurrounds",
+    },
+  },
+  {
+    "context": "Workspace",
+    "bindings": {
+      "cmd-b": "workspace::ToggleRightDock"
+    }
+  },
+  {
+    "context": "Workspace",
+    "unbind": {
+      "alt-cmd-b": "workspace::ToggleRightDock"
+    }
+  },
+  {
+    "context": "Workspace",
+    "bindings": {
+      "alt-cmd-b": "workspace::ToggleLeftDock"
+    }
+  },
+  {
+    "context": "Workspace",
+    "unbind": {
+      "cmd-b": "workspace::ToggleLeftDock"
+    }
+  }
+]
