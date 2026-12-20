@@ -58,6 +58,15 @@
       path: niri/balance
       create: true
       if: '[ `uname` = Linux ]'
+    # vicinae: settings.json is rewritten by its GUI, so it only imports custom.json, which holds the real config
+    ~/.config/vicinae/settings.json:
+      path: vicinae/settings.json
+      force: true
+      if: '[ `uname` = Linux ]'
+    ~/.config/vicinae/custom.json:
+      path: vicinae/custom.json
+      create: true
+      if: '[ `uname` = Linux ]'
     # Arch ships Zed's CLI as zeditor (zed is the ZFS event daemon there)
     ~/.local/bin/zed:
       path: /usr/bin/zeditor
