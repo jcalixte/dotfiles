@@ -3,7 +3,7 @@
 # font-family = "Monaspace Neon"
 # font-family = "Monaspace Krypton"
 font-family = "Fantasque Sans Mono"
-font-size = 18
+font-size = 16
 font-thicken = false
 window-save-state = always
 # theme = catppuccin-frappe
