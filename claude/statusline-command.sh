@@ -68,8 +68,12 @@ if [ -n "$used_pct" ]; then
     bar_color='\033[31m'   # red
   fi
 
-  bar_filled=$(printf "%${filled}s" | tr ' ' '█')
-  bar_empty=$(printf "%${empty}s"  | tr ' ' '░')
+  # Not `tr ' ' '█'`: GNU tr works on bytes and emits only the first byte of
+  # the character, which is invalid UTF-8.
+  bar_filled=$(printf "%${filled}s" "")
+  bar_filled=${bar_filled// /█}
+  bar_empty=$(printf "%${empty}s" "")
+  bar_empty=${bar_empty// /░}
 
   right_plain=" ${pct_int}% [${bar_filled}${bar_empty}]"
   right_colored=$(printf ' \033[35m%s%%\033[0m \033[34m[\033[0m%s%s\033[34m]\033[0m' \
