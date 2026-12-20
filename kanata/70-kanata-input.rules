@@ -1,0 +1,2 @@
+# Must sort before 73-seat-late.rules, which turns the uaccess tag into an ACL.
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", TAG+="uaccess"

@@ -25,3 +25,7 @@
       path: kanata/kanata.kbd
       create: true
     ~/.config/kanata/CLAUDE.md: kanata/CLAUDE.md
+    ~/.config/systemd/user/kanata.service:
+      path: kanata/kanata.service
+      create: true
+      if: '[ `uname` = Linux ]'
