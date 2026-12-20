@@ -42,6 +42,10 @@
       glob: true
       create: true
       if: '[ `uname` = Linux ]'
+    # Linux dead keys behaving like macOS "U.S. International - PC"
+    ~/.XCompose:
+      path: xcompose/XCompose
+      if: '[ `uname` = Linux ]'
     # Arch ships Zed's CLI as zeditor (zed is the ZFS event daemon there)
     ~/.local/bin/zed:
       path: /usr/bin/zeditor
