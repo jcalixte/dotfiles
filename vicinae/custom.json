@@ -4,5 +4,10 @@
       "dark": {
          "name": "pond-north"
       }
-   }
+   },
+   "favorites": [
+      "applications:com.mitchellh.ghostty",
+      "applications:firefox",
+      "@bflycomputer/pond-pm-extension:install"
+   ]
 }
