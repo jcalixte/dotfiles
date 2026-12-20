@@ -1,12 +1,29 @@
-FROM ghcr.io/gleam-lang/gleam:v1.5.1-erlang-alpine AS build
-WORKDIR /app
-COPY . .
-RUN gleam export erlang-shipment
+# The runtime OTP must match the builder's. The ghcr gleam image is erlang:<OTP>-alpine plus
+# /bin/gleam and lags OTP patch releases, so both stages use erlang:29.2.0-alpine and the
+# builder copies gleam in.
+FROM ghcr.io/gleam-lang/gleam:v1.19.2-erlang-alpine AS gleam-bin
 
-FROM erlang:27-alpine
-RUN apk add --no-cache sqlite-libs
+FROM erlang:29.2.0-alpine AS build
+COPY --from=gleam-bin /bin/gleam /bin/gleam
+# sqlight's esqlite compiles its SQLite NIF from C.
+RUN apk add --no-cache build-base
 WORKDIR /app
-COPY --from=build /app/build/erlang-shipment ./
+# Dependencies compile in a layer keyed on the manifest alone, so a source change reuses it.
+COPY gleam.toml manifest.toml ./
+RUN mkdir src && echo 'pub fn main() { Nil }' > src/<app_name_snake>.gleam && gleam build && rm -rf src
+COPY . .
+RUN gleam build
+# `gleam export erlang-shipment` always recompiles every dependency from scratch, so ship the
+# build above instead, laid out like a shipment (dev-only packages included).
+RUN set -e; mkdir /shipment; cd build/dev/erlang; for ebin in */ebin; do \
+      p=${ebin%/ebin}; mkdir /shipment/$p; cp -r $ebin /shipment/$p/; \
+      if [ -d $p/priv ]; then cp -r $p/priv /shipment/$p/; fi; \
+    done
+
+FROM erlang:29.2.0-alpine
+WORKDIR /app
+COPY --from=build /shipment ./
 EXPOSE 8000
 ENV PORT=8000
-ENTRYPOINT ["./entrypoint.sh", "run"]
+# What the entrypoint.sh of `gleam export erlang-shipment` runs.
+ENTRYPOINT ["sh", "-c", "exec erl -pa /app/*/ebin -eval '<app_name_snake>@@main:run(<app_name_snake>)' -noshell"]

@@ -34,7 +34,7 @@ If SQLite was selected: `gleam add sqlight` and create `src/<app_name_snake>/db.
 
 Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/health` returning `200 ok`. Bind `mist` to port `8000`.
 
-Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`.
+Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`, substituting `<app_name_snake>`, and write `backend/.dockerignore` holding `build` and `data`. The Dockerfile compiles incrementally, so a local `build/` copied in would be reused as is.
 
 **Tracing.** Every API request gets an OpenTelemetry server span through [wisp_otel](https://hexdocs.pm/wisp_otel/), exported to OpenObserve at observe.apoena.dev once Coolify turns it on (Step 2). Add the package and start the SDK:
 
@@ -151,7 +151,7 @@ This skill only supports Gleam. If the user wants Rust/Node/Go: stop, name what'
 
 ## Files in this skill
 
-- `templates/Dockerfile.gleam` — Gleam build → erlang runtime, port 8000.
+- `templates/Dockerfile.gleam` — Gleam build with dependencies in a cached layer → erlang runtime, port 8000.
 - `templates/docker-compose.yml` — web + api + named SQLite volume, `expose` only, with healthchecks.
 - `templates/wire.gleam` — starter `backend/src/<app_name_snake>/wire.gleam` with one record; its header gives the typebridge command and conventions.
 - `templates/wire_test.gleam` — fails while `wire_json.gleam` or `src/lib/wire.ts` is stale.

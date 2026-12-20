@@ -129,7 +129,7 @@ If SQLite was selected: `gleam add sqlight` and create `src/<app_name_snake>/db.
 
 Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/health` returning `200 ok`. Bind `mist` to port `8000`.
 
-Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`.
+Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`, substituting `<app_name_snake>`, and write `backend/.dockerignore` holding `build` and `data`. The Dockerfile compiles incrementally, so a local `build/` copied in would be reused as is.
 
 **Zed format-on-save** — merge `templates/zed-gleam.json` into the project-root `.zed/settings.json`, creating the file when the project has none:
 
@@ -342,7 +342,7 @@ If anything in Step 8 fails (missing token, API error, repo URL mismatch in Cool
 ## Files in this skill
 
 - `templates/Dockerfile.spa` — Vite build → nginx serve, port 80.
-- `templates/Dockerfile.gleam` — Gleam build → erlang runtime, port 8000.
+- `templates/Dockerfile.gleam` — Gleam build with dependencies in a cached layer → erlang runtime, port 8000.
 - `templates/nginx.conf` — SPA fallback.
 - `templates/docker-compose.yml` — web + api + sqlite-volume template.
 - `templates/tailwind-style.css` — Tailwind v4 + DaisyUI import (font import ordered first), with `{{PRIMARY_COLOR}}` placeholder.
