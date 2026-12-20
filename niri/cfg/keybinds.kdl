@@ -112,7 +112,7 @@ binds {
     Mod+TAB                             { focus-workspace-previous; }
 
     // ─── Layout Controls ───
-    Mod+CTRL+F                          { expand-column-to-available-width; }
+    Mod+CTRL+O                          { expand-column-to-available-width; }
     Mod+M                               { maximize-column; }
     Mod+R                               { switch-preset-column-width; }
     Mod+Shift+R                         hotkey-overlay-title="Spread Windows Evenly" { spawn-sh "$HOME/.local/bin/balance"; }
