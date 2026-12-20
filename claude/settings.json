@@ -1,5 +1,4 @@
 {
-  "theme": "auto",
   "env": {
     "ENABLE_LSP_TOOL": "1"
   },
@@ -127,6 +126,7 @@
   "minimumVersion": "2.1.84",
   "tui": "fullscreen",
   "skipWorkflowUsageWarning": true,
+  "theme": "auto",
   "editorMode": "vim",
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
@@ -167,6 +167,5 @@
       "**Org-specific CLIs**: adb (Android debug bridge, local device) and tea (Gitea CLI against git.apoena.dev), both observed in this project's transcripts",
       "**Routine under this repo**: Gradle wrapper builds and unit tests (./gradlew testDebugUnitTest, ./gradlew installDebug) and adb interaction with a locally connected device are routine in /Users/julien/jclab/analogy"
     ]
-  },
-  "model": "fable"
+  }
 }
