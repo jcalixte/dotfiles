@@ -1,2 +1,2 @@
 # Linux-only overrides, loaded via config-file in config.ghostty
-font-size = 13
+font-size = 12
