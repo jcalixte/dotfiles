@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This repository contains kanata keyboard remapping configuration for macOS. A single config handles both the Apple internal keyboard and the external NuPhy Air60 V2.
+This repository contains kanata keyboard remapping configuration for macOS and Linux. A single config handles both the Apple internal keyboard and the external NuPhy Air60 V2.
 
 kanata injects keys through the **standalone Karabiner-DriverKit-VirtualHIDDevice** driver. **Karabiner-Elements is intentionally NOT installed** — see "Driver version — do NOT upgrade" below.
 
@@ -57,14 +57,25 @@ kanata is **pinned** (`brew pin kanata`, currently 1.12.0). Upgrading replaces t
 
 `com.kanata` waits for the VirtualHIDDevice daemon before starting. If unresponsive after boot, first `sudo launchctl kickstart -k system/com.kanata`. If still dead, check: (1) driver still v6.2.0 (`systemextensionsctl list`), (2) both daemons running (`pgrep -x kanata`, `pgrep -x Karabiner-VirtualHIDDevice-Daemon`), (3) kanata still has Accessibility + Input Monitoring.
 
+## Linux
+
+Everything from "Architecture / daemons" down to "Keyboard dead after reboot" is macOS-only. On Linux the same `kanata.kbd` runs as a systemd user service, with no root and no driver:
+
+- `kanata/kanata.service` → `~/.config/systemd/user/kanata.service` (linked by dotbot), runs `/usr/bin/kanata` from the AUR `kanata-bin` package.
+- `kanata/70-kanata-input.rules` → copied by hand to `/etc/udev/rules.d/`; tags keyboards `uaccess` so the logged-in user can read them. `/dev/uinput` is already `uaccess` through Pond's own rule.
+
+Restart: `systemctl --user restart kanata` (alias `rk`). Logs: `journalctl --user -u kanata`.
+
 ## Key mapping architecture
 
 `kanata.kbd` structure:
 
-- `defcfg`: `process-unmapped-keys yes` (no device filter — applies to all keyboards)
-- `defsrc`: declares only the keys being remapped (not full keyboard)
-- `deflayer base`: main layer — caps lock is `tap-hold` (esc on tap, lctl on hold), fn is `tap-hold` toggling the fn layer
-- `deflayer fn`: media/brightness keys mapped to F1-F12 positions
+- `defcfg`: `process-unmapped-keys yes`; no device filter, except that Linux skips vicinae's virtual snippet keyboard
+- `@cap` (shared): caps lock is `tap-hold-press` — esc on tap, lctl on hold
+- `(platform (macos) …)` blocks: `defsrc` declares only the remapped keys; `base` layer maps the F-row to brightness/media keys, esc to grv, and fn to a `tap-hold` toggling the `fn` layer, which restores F1-F12 and turns bspc into del
+- `(platform (linux) …)` blocks: only caps is remapped. The Keychron handles Fn in firmware, so a kanata fn layer could never fire there
+
+A `platform` block wraps exactly one top-level item, hence one block per `defsrc` / `defalias` / `deflayer`. `kanata --check` only validates the blocks of the OS it runs on.
 
 Emergency exit: press physical **lctl + spc + esc** (defsrc keys, before remapping).
 
