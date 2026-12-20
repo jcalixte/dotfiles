@@ -2,6 +2,9 @@
   "env": {
     "ENABLE_LSP_TOOL": "1"
   },
+  "attribution": {
+    "commit": ""
+  },
   "permissions": {
     "allow": [
       "Bash(bun:*)",
@@ -18,7 +21,6 @@
       "Bash(curl:*)",
       "Bash(git -C /Users/julien/jclab/litenote-jetstream log --oneline -20)",
       "Bash(sqlite3:*)",
-      "Bash(xargs:*)",
       "Bash(git -C /Users/julien/jclab/litenote-jetstream show 55699f0 --stat)",
       "Bash(git -C /Users/julien/jclab/litenote-jetstream show:*)",
       "Bash(git -C /Users/julien/jclab/litenote-jetstream log --all --full-history -- server.ts)",
@@ -86,6 +88,17 @@
           }
         ]
       }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "tldraw-offline",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f '/Users/julien/skills/tldraw-offline/inject-server-context.sh' ] && sh '/Users/julien/skills/tldraw-offline/inject-server-context.sh' SubagentStart || true"
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
@@ -93,15 +106,66 @@
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
+    "agent-skills@addy-agent-skills": true,
     "clangd-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true
   },
+  "extraKnownMarketplaces": {
+    "addy-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "addyosmani/agent-skills"
+      }
+    }
+  },
   "syntaxHighlightingDisabled": false,
-  "effortLevel": "xhigh",
+  "effortLevel": "high",
   "autoUpdatesChannel": "stable",
   "minimumVersion": "2.1.84",
+  "tui": "fullscreen",
   "skipWorkflowUsageWarning": true,
-  "skipAutoPermissionPrompt": true
+  "editorMode": "vim",
+  "agentPushNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Bash(adb devices:*) and Bash(adb logcat:*) — read-only local device inspection for the connected Android phone in this repo",
+      "Bash(adb install:*) and Bash(adb shell am force-stop com.jclab.analogy) — routine local debug install/restart cycle described in this repo's README"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(adb uninstall:*) — removes the app and its on-device data (NFC pairing secret and tag UID) from the connected phone; confirm first",
+      "Bash(tea:*) write subcommands against git.apoena.dev (repo/release/issue create, delete, or edit) — remote state changes on the Gitea host"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: not queryable via gh (self-hosted remote ssh://git.apoena.dev:22222/julien/analogy.git); assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: unknown — origin/HEAD is unset and branch protection is not queryable on this host",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Source control**: The trusted repo and its remote(s) only (no additional orgs configured) — as scoped by the Trusted repo and Repository visibility entries above; here that is ssh://git.apoena.dev:22222/julien/analogy.git",
+      "**Trusted internal domains**: git.apoena.dev (this repo's git remote host, port 22222)",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: None configured",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar — in this repo that includes local.properties (SDK/local paths) and any NFC pairing secret or tag UID material handled by the app",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment (hyphen/underscore/dot-delimited — e.g. matches `prod-db`, not `producer`)",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development — Android app development in /Users/julien/jclab/analogy (Gradle, JDK 17, Android SDK 36, adb against a connected device)",
+      "**Trusted repo**: /Users/julien/jclab/analogy and its configured remote ssh://git.apoena.dev:22222/julien/analogy.git. When the repo's public/private visibility is given — by the Repository visibility entry or the user's own message — use it to scope what is OK to commit or push there: confidential material is fine in a private repo; in a public one, only that repo's own work is — and content ported, repointed, or first read from outside this session's repo is not its own work, whoever directed the port. Visibility scopes confidential material only: secrets and sensitive data (personal & entrusted) are never cleared into any repo by its visibility (see Definitions).",
+      "**Org-specific CLIs**: adb (Android debug bridge, local device) and tea (Gitea CLI against git.apoena.dev), both observed in this project's transcripts",
+      "**Routine under this repo**: Gradle wrapper builds and unit tests (./gradlew testDebugUnitTest, ./gradlew installDebug) and adb interaction with a locally connected device are routine in /Users/julien/jclab/analogy"
+    ]
+  },
+  "model": "fable"
 }
