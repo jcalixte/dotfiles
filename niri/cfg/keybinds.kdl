@@ -73,11 +73,6 @@ binds {
     Mod+Shift+UP                        { focus-monitor-up; }
     Mod+Shift+Down                      { focus-monitor-down; }
 
-    Mod+Shift+CTRL+Left                { move-column-to-monitor-left; }
-    Mod+Shift+CTRL+Right               { move-column-to-monitor-right; }
-    Mod+Shift+CTRL+UP                  { move-column-to-monitor-up; }
-    Mod+Shift+CTRL+Down                { move-column-to-monitor-down; }
-
     // ─── Workspace Switching ───
     Mod+WheelScrollDown                 cooldown-ms=10 { focus-workspace-down; }
     Mod+WheelScrollUp                   cooldown-ms=10 { focus-workspace-up; }
