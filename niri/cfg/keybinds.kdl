@@ -2,6 +2,11 @@ binds {
 
     // ────────────── Keybindings ──────────────
     // https://github.com/YaLTeR/niri/wiki/Configuration:-Key-Bindings
+    //
+    // Never more than two modifiers:
+    //   Mod         get around: focus, workspaces, overview, launch, screenshot
+    //   Mod+Ctrl    act on this window; same letters as Rectangle's Ctrl+Option on macOS
+    //   Mod+Shift   bigger version: every window, the other axis, or risky
 
     Mod+Shift+ESCAPE                     { show-hotkey-overlay; }
 
@@ -68,10 +73,10 @@ binds {
     Mod+Shift+UP                        { focus-monitor-up; }
     Mod+Shift+Down                      { focus-monitor-down; }
 
-    Mod+Shift+CTRL+Left                 { move-column-to-monitor-left; }
-    Mod+Shift+CTRL+Right                { move-column-to-monitor-right; }
-    Mod+Shift+CTRL+UP                   { move-column-to-monitor-up; }
-    Mod+Shift+CTRL+Down                 { move-column-to-monitor-down; }
+    Mod+Shift+CTRL+Left                { move-column-to-monitor-left; }
+    Mod+Shift+CTRL+Right               { move-column-to-monitor-right; }
+    Mod+Shift+CTRL+UP                  { move-column-to-monitor-up; }
+    Mod+Shift+CTRL+Down                { move-column-to-monitor-down; }
 
     // ─── Workspace Switching ───
     Mod+WheelScrollDown                 cooldown-ms=10 { focus-workspace-down; }
@@ -112,23 +117,23 @@ binds {
     Mod+TAB                             { focus-workspace-previous; }
 
     // ─── Layout Controls ───
-    Mod+CTRL+O                          { expand-column-to-available-width; }
-    Mod+M                               { maximize-column; }
-    Mod+R                               { switch-preset-column-width; }
+    Mod+CTRL+M                          { maximize-column; }
+    Mod+Shift+M                         { expand-column-to-available-width; }
+    Mod+CTRL+R                          { switch-preset-column-width; }
     Mod+Shift+R                         hotkey-overlay-title="Spread Windows Evenly" { spawn-sh "$HOME/.local/bin/balance"; }
-    Mod+C                               { center-column; }
-    Mod+CTRL+C                          { center-visible-columns; }
-    Mod+Minus                           { set-column-width "-10%"; }
-    Mod+Equal                           { set-column-width "+10%"; }
-    Mod+Plus                            { set-column-width "+10%"; }
+    Mod+CTRL+C                          { center-column; }
+    Mod+Shift+C                         { center-visible-columns; }
+    Mod+CTRL+Minus                      { set-column-width "-10%"; }
+    Mod+CTRL+Equal                      { set-column-width "+10%"; }
+    Mod+CTRL+Plus                       { set-column-width "+10%"; }
     Mod+Shift+Minus                     { set-window-height "-10%"; }
     Mod+Shift+Equal                     { set-window-height "+10%"; }
     Mod+Shift+Plus                      { set-window-height "+10%"; }
 
     // ─── Modes ───
-    Mod+T                               { toggle-window-floating; }
-    Mod+F                               { fullscreen-window; }
-    Mod+W                               { toggle-column-tabbed-display; }
+    Mod+CTRL+T                          { toggle-window-floating; }
+    Mod+CTRL+F                          { fullscreen-window; }
+    Mod+CTRL+W                          { toggle-column-tabbed-display; }
     Mod+O                               repeat=false { toggle-overview; }
 
     // ─── Screenshots ───
