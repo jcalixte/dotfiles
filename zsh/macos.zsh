@@ -21,7 +21,16 @@ if [[ -d /opt/homebrew ]]; then
   fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 fi
 
+# Homebrew-installed tools
+path=(/opt/homebrew/opt/erlang/bin /opt/homebrew/share/google-cloud-sdk/bin $path)
+
+# OrbStack (docker, kubectl, orb)
+[[ -d $HOME/.orbstack/bin ]] && path+=($HOME/.orbstack/bin)
+
 # Aliases
+alias podinstall="cd ios && bundle exec pod install && cd .."
+alias resetkanata='sudo launchctl kickstart -k system/com.kanata'
+alias rk=resetkanata
 alias chgho="$EDITOR ~/.config/ghostty/config"
 alias f=yazi
 

@@ -37,7 +37,6 @@ function tf {
     done
 }
 
-alias podinstall="cd ios && bundle exec pod install && cd .."
 alias tct="tiny-care-terminal"
 alias sshpi="ssh pi@192.168.1.36"
 alias sshapo="ssh debian@51.77.135.129"
@@ -60,10 +59,6 @@ alias wtr='curl "wttr.in/Paris?lang=fr"'
 
 # Python
 alias python=python3
-
-# Kanata
-alias resetkanata='sudo launchctl kickstart -k system/com.kanata'
-alias rk=resetkanata
 
 searchgit() {
   STRING_TO_SEARCH=$1

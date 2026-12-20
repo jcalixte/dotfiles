@@ -2,7 +2,6 @@ export PATH="$HOME/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 export DENO_INSTALL="$HOME/.deno"
 export PATH="$DENO_INSTALL/bin:$PATH"
 export PATH="$HOME/.jenv/shims:$PATH"
-export PATH=/opt/homebrew/share/google-cloud-sdk/bin:"$PATH"
 export scheme=dev
 
 export OCR_SCRIPT_PATH=~/jclab/booktonote/scripts/ocr_engine.py
@@ -16,7 +15,7 @@ ZSH_THEME="spaceship"
 if [[ $(uname) == "Darwin" ]]; then
   source ~/.dotfiles/zsh/macos.zsh
 else
-  source ~/.dotfiles/zsh/wsl.zsh
+  source ~/.dotfiles/zsh/linux.zsh
 fi
 
 # Replicates `rbenv init - zsh` minus its eager `rbenv rehash`, so run
@@ -120,7 +119,11 @@ source ~/.dotfiles/zsh/notes.zsh
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
-export ANDROID_HOME=~/Library/Android/sdk
+if [[ $OSTYPE == darwin* ]]; then
+  export ANDROID_HOME=~/Library/Android/sdk
+else
+  export ANDROID_HOME=~/Android/Sdk
+fi
 export ANDROID_SDK_ROOT=$ANDROID_HOME
 export PATH=$PATH:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools
 
@@ -130,7 +133,7 @@ export PATH=$PATH:$ANDROID_HOME/tools:$ANDROID_HOME/platform-tools
 # Compilation flags
 # export ARCHFLAGS="-arch x86_64"
 
-source ~/.dotfiles/zsh/private.zsh
+[[ -f ~/.dotfiles/zsh/private.zsh ]] && source ~/.dotfiles/zsh/private.zsh
 
 export FZF_COMPLETION_TRIGGER=','
 
@@ -159,18 +162,17 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 export PATH="$HOME/.flashlight/bin:$PATH"
 
 # Zoxide
-_zoxide_cache=$HOME/.cache/zsh/zoxide.zsh
-if [[ ! -s $_zoxide_cache || $commands[zoxide] -nt $_zoxide_cache ]]; then
-  mkdir -p $_zoxide_cache:h && zoxide init zsh >| $_zoxide_cache
+if (( $+commands[zoxide] )); then
+  _zoxide_cache=$HOME/.cache/zsh/zoxide.zsh
+  if [[ ! -s $_zoxide_cache || $commands[zoxide] -nt $_zoxide_cache ]]; then
+    mkdir -p $_zoxide_cache:h && zoxide init zsh >| $_zoxide_cache
+  fi
+  source $_zoxide_cache
+  unset _zoxide_cache
 fi
-source $_zoxide_cache
-unset _zoxide_cache
 
 # Maestro
 export PATH=$PATH:$HOME/.maestro/bin
-
-# Erlang
-export PATH="/opt/homebrew/opt/erlang/bin:$PATH"
 
 # Git
 gcu() {
@@ -180,11 +182,11 @@ gcu() {
 }
 
 # Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/julien/.lmstudio/bin"
+export PATH="$PATH:$HOME/.lmstudio/bin"
 # End of LM Studio CLI section
 
 # pnpm
-export PNPM_HOME="/Users/julien/pnpm"
+export PNPM_HOME="$HOME/pnpm"
 case ":$PATH:" in
   *":$PNPM_HOME/bin:"*) ;;
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
