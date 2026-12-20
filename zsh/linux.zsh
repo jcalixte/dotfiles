@@ -26,3 +26,7 @@ fi
 
 # Erlang
 [[ -d $HOME/.cache/rebar3/bin ]] && path=($HOME/.cache/rebar3/bin $path)
+
+# Kanata
+alias resetkanata='systemctl --user restart kanata'
+alias rk=resetkanata
