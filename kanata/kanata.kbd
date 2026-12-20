@@ -44,10 +44,100 @@
 ;; The Keychron handles Fn in firmware, so a kanata fn layer could never fire:
 ;; only caps is remapped and the F-row and esc stay as the keyboard sends them.
 
+;; Dead keys, macOS "U.S. International - PC" style, in every app (Chromium/Electron
+;; have their own compose table). niri sets the layout to us(altgr-intl), where ' " ` ~ ^ are
+;; plain characters and the dead keys sit on AltGr. Each of those keys types its
+;; character at once (as a tap, so a fast next key cannot overlap it) and arms a one-shot layer: an accentable letter next erases it
+;; and types the accented letter, a space next is swallowed, anything else just follows.
+
 (platform (linux)
-  (defsrc caps)
+  (defsrc caps ' grv 6 a e i o u y n c spc lsft rsft)
 )
 
 (platform (linux)
-  (deflayer base @cap)
+  (defvirtualkeys
+    os-acute (one-shot-press 2000 (layer-while-held acute))
+    os-diaer (one-shot-press 2000 (layer-while-held diaer))
+    os-grave (one-shot-press 2000 (layer-while-held grave))
+    os-tilde (one-shot-press 2000 (layer-while-held tilde))
+    os-circ  (one-shot-press 2000 (layer-while-held circ))
+  )
+)
+
+(platform (linux)
+  (defalias
+    apo (fork
+          (multi (macro ') (on-press tap-vkey os-acute))
+          (multi (macro ') (on-press tap-vkey os-diaer))
+          (lsft rsft))
+    grv (fork
+          (multi (macro grv) (on-press tap-vkey os-grave))
+          (multi (macro grv) (on-press tap-vkey os-tilde))
+          (lsft rsft))
+    six (fork
+          6
+          (multi (macro Digit6) (on-press tap-vkey os-circ))
+          (lsft rsft))
+
+    ;; Shift after a dead key keeps its layer, so ' then Shift+E gives É.
+    sa (multi lsft (layer-while-held acute))
+    Sa (multi rsft (layer-while-held acute))
+    sd (multi lsft (layer-while-held diaer))
+    Sd (multi rsft (layer-while-held diaer))
+    sg (multi lsft (layer-while-held grave))
+    Sg (multi rsft (layer-while-held grave))
+    st (multi lsft (layer-while-held tilde))
+    St (multi rsft (layer-while-held tilde))
+    sc (multi lsft (layer-while-held circ))
+    Sc (multi rsft (layer-while-held circ))
+
+    ;; unshift: the dead key must be the unshifted AltGr level even with Shift held,
+    ;; and the letter after it then takes the Shift the user holds.
+    ´a (macro bspc (unshift ralt ') 5 a)
+    ´e (macro bspc (unshift ralt ') 5 e)
+    ´i (macro bspc (unshift ralt ') 5 i)
+    ´o (macro bspc (unshift ralt ') 5 o)
+    ´u (macro bspc (unshift ralt ') 5 u)
+    ´y (macro bspc (unshift ralt ') 5 y)
+    ç (macro bspc RA-,)
+    ¨a (macro bspc RA-S-' a)
+    ¨e (macro bspc RA-S-' e)
+    ¨i (macro bspc RA-S-' i)
+    ¨o (macro bspc RA-S-' o)
+    ¨u (macro bspc RA-S-' u)
+    ¨y (macro bspc RA-S-' y)
+    `a (macro bspc (unshift ralt grv) 5 a)
+    `e (macro bspc (unshift ralt grv) 5 e)
+    `i (macro bspc (unshift ralt grv) 5 i)
+    `o (macro bspc (unshift ralt grv) 5 o)
+    `u (macro bspc (unshift ralt grv) 5 u)
+    ~a (macro bspc RA-S-grv a)
+    ~o (macro bspc RA-S-grv o)
+    ~n (macro bspc RA-S-grv n)
+    ^a (macro bspc (unshift ralt Digit6) 5 a)
+    ^e (macro bspc (unshift ralt Digit6) 5 e)
+    ^i (macro bspc (unshift ralt Digit6) 5 i)
+    ^o (macro bspc (unshift ralt Digit6) 5 o)
+    ^u (macro bspc (unshift ralt Digit6) 5 u)
+  )
+)
+
+;;                    caps '    grv  6    a    e    i    o    u    y    n    c    spc  lsft rsft
+(platform (linux)
+  (deflayer base      @cap @apo @grv @six a    e    i    o    u    y    n    c    spc  lsft rsft)
+)
+(platform (linux)
+  (deflayer acute     _    _    _    _    @´a  @´e  @´i  @´o  @´u  @´y  _    @ç   XX   @sa  @Sa)
+)
+(platform (linux)
+  (deflayer diaer     _    _    _    _    @¨a  @¨e  @¨i  @¨o  @¨u  @¨y  _    _    XX   @sd  @Sd)
+)
+(platform (linux)
+  (deflayer grave     _    _    _    _    @`a  @`e  @`i  @`o  @`u  _    _    _    XX   @sg  @Sg)
+)
+(platform (linux)
+  (deflayer tilde     _    _    _    _    @~a  _    _    @~o  _    _    @~n  _    XX   @st  @St)
+)
+(platform (linux)
+  (deflayer circ      _    _    _    _    @^a  @^e  @^i  @^o  @^u  _    _    _    XX   @sc  @Sc)
 )

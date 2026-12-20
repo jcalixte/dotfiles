@@ -7,6 +7,9 @@ input {
             //If you want to overwrite your keyboard layout,
             // uncomment the line below and change the layout accordingly.
             //layout "us" // Use the American keyboard layout
+            // ' " ` ~ ^ type at once; kanata rebuilds the macOS-style dead keys on top
+            layout "us"
+            variant "altgr-intl"
         }
         numlock // Enable numlock on startup
     }
