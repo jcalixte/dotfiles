@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.kanata</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>until pgrep -x Karabiner-VirtualHIDDevice-Daemon &gt;/dev/null; do sleep 1; done &amp;&amp; /opt/homebrew/bin/kanata --cfg /Users/julien/.config/kanata/kanata.kbd</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>StandardErrorPath</key>
+  <string>/tmp/kanata.err</string>
+  <key>StandardOutPath</key>
+  <string>/tmp/kanata.out</string>
+</dict>
+</plist>

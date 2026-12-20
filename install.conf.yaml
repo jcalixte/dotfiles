@@ -21,3 +21,7 @@
       create: true
     ~/.config/zed/keymap.json: zed/keymap.json
     ~/.config/zed/snippets: zed/snippets
+    ~/.config/kanata/kanata.kbd:
+      path: kanata/kanata.kbd
+      create: true
+    ~/.config/kanata/CLAUDE.md: kanata/CLAUDE.md
