@@ -36,6 +36,22 @@ Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`.
 
+**JSON shapes with typebridge** — the backend declares the JSON it sends and receives once, as Gleam types, and [typebridge](https://hexdocs.pm/typebridge/) writes the Gleam encoders and decoders and the SPA's TypeScript types from them:
+
+```bash
+gleam add gleam_json
+gleam add --dev typebridge simplifile
+```
+
+Copy `templates/wire.gleam` to `backend/src/<app_name_snake>/wire.gleam` and `templates/wire_test.gleam` to `backend/test/wire_test.gleam`, substituting `<app_name_snake>` in both. Then write the generated files:
+
+```bash
+mkdir -p ../src/lib
+gleam run -m typebridge -- src/<app_name_snake>/wire.gleam src/<app_name_snake>/wire_json.gleam ../src/lib/wire.ts
+```
+
+Handlers build responses with `wire_json.<type>(value)` and read request bodies with `wire_json.<type>_input_decoder()`; the SPA imports its types from `src/lib/wire.ts`. Commit the generated files. `wire_test.gleam` fails while they do not match `wire.gleam`, and `--check` on the same command fails the same way outside the tests. The conventions (camelCase keys, `kind`-tagged unions, `Input` types as request bodies) are in the header of `wire.gleam` and the typebridge README.
+
 **Zed format-on-save** — merge `templates/zed-gleam.json` into the project-root `.zed/settings.json`, creating the file when the project has none:
 
 ```bash
@@ -70,7 +86,7 @@ The SPA reaches the API inside the compose network, through nginx. Add this bloc
 
 ## Step 3 — Verify
 
-`cd backend && gleam format --check` passes (run `gleam format` first if it does not). Then `gleam run` boots on `:8000`; curl `http://localhost:8000/api/health` returns `ok`, then kill it. If the frontend was scaffolded with the `/api` dev proxy, `pnpm dev` on `:5173` should reach the same endpoint through `/api/health`.
+`cd backend && gleam format --check` passes (run `gleam format` first if it does not), and `gleam test` passes, including `wire_test`. Then `gleam run` boots on `:8000`; curl `http://localhost:8000/api/health` returns `ok`, then kill it. If the frontend was scaffolded with the `/api` dev proxy, `pnpm dev` on `:5173` should reach the same endpoint through `/api/health`.
 
 </what-to-do>
 
@@ -89,6 +105,8 @@ This skill only supports Gleam. If the user wants Rust/Node/Go: stop, name what'
 
 - `templates/Dockerfile.gleam` — Gleam build → erlang runtime, port 8000.
 - `templates/docker-compose.yml` — web + api + named SQLite volume, `expose` only, with healthchecks.
+- `templates/wire.gleam` — starter `backend/src/<app_name_snake>/wire.gleam` with one record; its header gives the typebridge command and conventions.
+- `templates/wire_test.gleam` — fails while `wire_json.gleam` or `src/lib/wire.ts` is stale.
 - `templates/zed-gleam.json` — merged into `.zed/settings.json`; makes Zed format `.gleam` files on save with `gleam format --stdin`.
 
 </supporting-info>
