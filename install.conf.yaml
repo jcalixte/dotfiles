@@ -50,6 +50,10 @@
       path: niri/clean
       create: true
       if: '[ `uname` = Linux ]'
+    ~/.local/bin/balance:
+      path: niri/balance
+      create: true
+      if: '[ `uname` = Linux ]'
     # Arch ships Zed's CLI as zeditor (zed is the ZFS event daemon there)
     ~/.local/bin/zed:
       path: /usr/bin/zeditor

@@ -115,6 +115,7 @@ binds {
     Mod+CTRL+F                          { expand-column-to-available-width; }
     Mod+M                               { maximize-column; }
     Mod+R                               { switch-preset-column-width; }
+    Mod+Shift+R                         hotkey-overlay-title="Spread Windows Evenly" { spawn-sh "$HOME/.local/bin/balance"; }
     Mod+C                               { center-column; }
     Mod+CTRL+C                          { center-visible-columns; }
     Mod+Minus                           { set-column-width "-10%"; }

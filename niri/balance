@@ -1,0 +1,15 @@
+#!/usr/bin/env zsh
+# Spreads the focused workspace's tiled columns evenly: each column gets 1/N of the width,
+# and windows stacked in a column split its height evenly.
+ws=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .id')
+windows=$(niri msg --json windows \
+  | jq -c --argjson ws "$ws" '[.[] | select(.workspace_id == $ws and (.is_floating | not))]')
+
+columns=$(jq '[.[].layout.pos_in_scrolling_layout[0]] | unique | length' <<<"$windows")
+(( columns == 0 )) && exit 0
+width=$(( 100.0 / columns ))
+
+for id in $(jq '.[].id' <<<"$windows"); do
+  niri msg action set-window-width --id "$id" "${width}%"
+  niri msg action reset-window-height --id "$id"
+done
