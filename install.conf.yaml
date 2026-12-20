@@ -42,3 +42,8 @@
       glob: true
       create: true
       if: '[ `uname` = Linux ]'
+    # Arch ships Zed's CLI as zeditor (zed is the ZFS event daemon there)
+    ~/.local/bin/zed:
+      path: /usr/bin/zeditor
+      create: true
+      if: '[ -x /usr/bin/zeditor ]'
