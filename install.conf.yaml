@@ -63,3 +63,8 @@
       path: /usr/bin/zeditor
       create: true
       if: '[ -x /usr/bin/zeditor ]'
+
+# Rectangle: imported, not linked, since cfprefsd replaces a symlinked plist with a plain file
+- shell:
+    - command: '[ `uname` != Darwin ] || defaults import com.knollsoft.Rectangle rectangle/com.knollsoft.Rectangle.plist'
+      description: Importing Rectangle settings (macOS)
