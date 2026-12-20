@@ -1,3 +1,31 @@
+# font-family = "monofur"
+# font-family = "MonoLisa"
+# font-family = "Monaspace Neon"
+# font-family = "Monaspace Krypton"
+font-family = "Fantasque Sans Mono"
+font-size = 18
+font-thicken = false
+window-save-state = always
+# theme = catppuccin-frappe
+# theme = dark:catppuccin-frappe,light:catppuccin-latte
+# Kanagawa Lotus, Kanagawa Wave
+# Kurokula, Nightfox, Night Owl, Patina Moss, Patina Stellar
+# Square
+# Themes Desert|Japanesque|Carbonfox|Havn Skumring
+# Themes Rose Pine|Rose Pine Moon|Ryuuko
+theme = Kurokula
+window-colorspace = display-p3
+macos-titlebar-style = hidden
+macos-icon-frame = beige
+macos-icon = blueprint
+cursor-style = block
+shell-integration-features = no-cursor
+quit-after-last-window-closed = true
+copy-on-select = true
+mouse-hide-while-typing = true
+keybind = shift+enter=text:\n
+auto-update-channel = tip
+
 # Splits, macOS style (Super stands in for Cmd)
 keybind = super+d=new_split:right
 keybind = super+shift+d=new_split:down

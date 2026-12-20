@@ -31,7 +31,6 @@ path=(/opt/homebrew/opt/erlang/bin /opt/homebrew/share/google-cloud-sdk/bin $pat
 alias podinstall="cd ios && bundle exec pod install && cd .."
 alias resetkanata='sudo launchctl kickstart -k system/com.kanata'
 alias rk=resetkanata
-alias chgho="$EDITOR ~/.config/ghostty/config"
 alias f=yazi
 
 # teeclip — echo a command's output live AND copy it to the clipboard.

@@ -3,6 +3,7 @@ alias ze='zed .'
 alias v='vim .'
 alias lsc='ls -lah | lolcat'
 alias gbr="git branch --merged | grep -v "master" | xargs git branch -D"
+alias chgho="$EDITOR ~/.config/ghostty/config.ghostty"
 alias chzsh="$EDITOR ~/.zshrc"
 alias srczsh="source ~/.zshrc"
 alias ide="tmux"
