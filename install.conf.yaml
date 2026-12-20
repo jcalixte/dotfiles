@@ -42,6 +42,10 @@
       glob: true
       create: true
       if: '[ `uname` = Linux ]'
+    ~/.local/bin/clean:
+      path: niri/clean
+      create: true
+      if: '[ `uname` = Linux ]'
     # Linux dead keys behaving like macOS "U.S. International - PC"
     ~/.XCompose:
       path: xcompose/XCompose

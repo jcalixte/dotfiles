@@ -1,0 +1,8 @@
+#!/usr/bin/env zsh
+# Closes every window's application except the ones in keep. Starkit's clean, for niri.
+# Spell keep with app_ids as `niri msg windows` prints them, e.g. com.mitchellh.ghostty.
+keep=()
+
+niri msg --json windows \
+  | jq -r '.[] | select(.app_id | IN($ARGS.positional[]) | not) | .pid' --args $keep \
+  | sort -u | xargs -r kill

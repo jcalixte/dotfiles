@@ -38,6 +38,7 @@ binds {
 
     // ─── Window Movement and Focus ───
     Mod+Q                               { close-window; }
+    Mod+Shift+Q                         hotkey-overlay-title="Close Everything but the Keep List" { spawn-sh "$HOME/.local/bin/clean"; }
 
     Mod+Left                            { focus-column-or-monitor-left; }
     Mod+Right                           { focus-column-or-monitor-right; }
