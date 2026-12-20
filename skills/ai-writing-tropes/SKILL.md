@@ -260,9 +260,17 @@ AI clusters invented compound labels that sound analytical without being grounde
 
 ### Dashes and Middle Dots
 
-Dashes used for dramatic pauses, parenthetical asides and pivot points, in any form: the em dash (—), the en dash (–), the double hyphen (--) and the spaced hyphen ( - ). Swapping one dash for another doesn't hide anything; readers now take the dash itself as a sign of AI writing. The middle dot (·) used as a separator is the same tell.
+Punctuation is a consequence of sentence structure. A sentence built as two clauses bolted together needs something at the bolt, and the dash is what fills it. The em dash (—), the en dash (–), the double hyphen (--), the spaced hyphen ( - ) and the middle dot (·) all mark a join where the writer never decided how the two pieces relate. Readers now take that as a sign of AI writing. Swapping the glyph for a comma, a pipe or a colon keeps the same bolted structure, so the tell stays.
 
-Aim for none. Rewrite the sentence instead: a comma or parentheses for an aside, a colon before an explanation, a full stop for a pivot. Separate items with commas, or put them on separate lines. Hyphens inside compound words ("well-known", "read-only") and in number ranges ("pages 10-20") are fine.
+Fix the structure and the punctuation follows. Decide what the joined pieces mean to each other, then build the sentence around that:
+
+- An aside the reader can skip goes in parentheses, or out of the sentence.
+- A cause or explanation gets its word: "because", "so", or a colon that the next clause actually explains.
+- A contrast gets "but". A new point gets its own sentence.
+- Facts strung on a line with dots usually don't belong together. Ask what each one tells the reader. Drop the one they already get elsewhere, and say the one that matters in words: "0 feeds · this browser" really means "Saved in this browser".
+- Facts of different kinds get grouped by kind. "Feed · 2 days ago · 45 min" is a source plus a when-and-how-long phrase, so show the feed name on its own and "2 days ago, 45 min" beside it. In a UI, layout (a gap, a new line) separates better than any glyph.
+
+A separator is fine where it's the convention, such as a page title ("Episode | Feed | Site"). Hyphens inside compound words ("well-known", "read-only") and in number ranges ("pages 10-20") are fine.
 
 **Avoid patterns like:**
 - "The problem -- and this is the part nobody talks about -- is systemic."
