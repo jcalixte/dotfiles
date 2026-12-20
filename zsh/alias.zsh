@@ -6,7 +6,6 @@ alias gbr="git branch --merged | grep -v "master" | xargs git branch -D"
 alias chzsh="$EDITOR ~/.zshrc"
 alias srczsh="source ~/.zshrc"
 alias ide="tmux"
-alias vim="nvim"
 alias tux="tuxedo ~/jcnote/notes/todo.txt"
 
 alias signal='gurk'
@@ -29,7 +28,6 @@ alias gcgh='function _clone_github() {
 alias lab="cd ~/lab"
 alias labcli="cd ~/lab-cli"
 alias jc="cd ~/jclab"
-alias n="nvim ."
 alias chdot="~/.dotfiles && gl & $EDITOR . &"
 
 # Utils

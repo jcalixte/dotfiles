@@ -22,7 +22,7 @@ if [[ -d /opt/homebrew ]]; then
 fi
 
 # Aliases
-alias chgho="nvim ~/.config/ghostty/config"
+alias chgho="$EDITOR ~/.config/ghostty/config"
 alias f=yazi
 
 # teeclip — echo a command's output live AND copy it to the clipboard.

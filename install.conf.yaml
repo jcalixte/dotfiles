@@ -5,7 +5,6 @@
     ~/.bash_profile: bash_profile
     ~/.bashrc: bashrc
     ~/.gitconfig: gitconfig
-    ~/.config/nvim: nvim
     ~/.ssh/config:
       path: ssh/config
       create: true
