@@ -1,20 +1,7 @@
-
-# Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
-export PATH="$PATH:$HOME/.rvm/bin"
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
-if [[ -f "/Users/julien/.docker/init-zsh.sh" ]]; then
-  source /Users/julien/.docker/init-zsh.sh || true # Added by Docker Desktop
-fi
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
-[ -f "/Users/julien/.deno/env" ] && . "/Users/julien/.deno/env"
-[ -f "/home/julien/.deno/env" ] && . "/home/julien/.deno/env"
-[ -f "/home/julien/.local/share/bash-completion/completions/deno.bash" ] && source "/home/julien/.local/share/bash-completion/completions/deno.bash"
+[ -f "$HOME/.deno/env" ] && . "$HOME/.deno/env"
+[ -f "$HOME/.local/share/bash-completion/completions/deno.bash" ] && . "$HOME/.local/share/bash-completion/completions/deno.bash"
+[ -d "$HOME/.lmstudio/bin" ] && export PATH="$PATH:$HOME/.lmstudio/bin"
 
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/julien/.lmstudio/bin"
-# End of LM Studio CLI section
-
+# RVM: keep this last, it wants to be the final PATH change.
+[ -d "$HOME/.rvm/bin" ] && export PATH="$PATH:$HOME/.rvm/bin"
