@@ -36,10 +36,10 @@ Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`.
 
-**Tracing.** Every API request gets an OpenTelemetry server span through [apoena_otel](https://hexdocs.pm/apoena_otel/), exported to OpenObserve at observe.apoena.dev once Coolify turns it on (Step 2). Add the package and start the SDK:
+**Tracing.** Every API request gets an OpenTelemetry server span through [wisp_otel](https://hexdocs.pm/wisp_otel/), exported to OpenObserve at observe.apoena.dev once Coolify turns it on (Step 2). Add the package and start the SDK:
 
 ```bash
-gleam add apoena_otel
+gleam add wisp_otel
 ```
 
 ```toml
@@ -51,8 +51,8 @@ extra_applications = ["opentelemetry_exporter", "opentelemetry"]
 The router traces only `/api` paths, skips the health check Coolify polls every 10 s, and names each span after a route template written by hand. Never pass the raw path: a token in a path segment would land in OpenObserve.
 
 ```gleam
-import apoena/otel
 import wisp.{type Request, type Response}
+import wisp_otel
 
 pub fn handle_request(req: Request) -> Response {
   use <- wisp.log_request(req)
@@ -67,7 +67,7 @@ pub fn handle_request(req: Request) -> Response {
 fn trace(req: Request, handler: fn() -> Response) -> Response {
   case wisp.path_segments(req) {
     ["api", "health"] -> handler()
-    ["api", ..] as segments -> otel.trace(req, route(segments), handler)
+    ["api", ..] as segments -> wisp_otel.trace(req, route(segments), handler)
     _ -> handler()
   }
 }
