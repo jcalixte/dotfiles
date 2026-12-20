@@ -43,7 +43,7 @@
 	followTags = false
 [pull]
 	default = current
-	rebase = false
+	rebase = true
 [core]
 	editor = nvim
 [safe]
