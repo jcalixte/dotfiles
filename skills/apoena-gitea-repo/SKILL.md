@@ -1,6 +1,6 @@
 ---
 name: apoena-gitea-repo
-description: Use when a local project needs a Gitea repo (public by default) on git.apoena.dev and a first push — creates it with `tea`, wires the SSH remote on port 22222, and commits. Covers the `--owner`/`--login` traps and the stale-token error that make `tea repos create` fail, that push-to-create is disabled server-side, and why deployed repos must stay public. Called by apoena-new, or on its own for an existing directory.
+description: Use when a local project needs a Gitea repo (public by default) on git.apoena.dev and a first push — creates it with `gt` (the Gitea CLI), wires the SSH remote on port 22222, and commits. Covers the token-scope error that makes `gt repo create` fail, that push-to-create is disabled server-side, and why deployed repos must stay public. Called by apoena-new, or on its own for an existing directory.
 ---
 
 <what-to-do>
@@ -12,16 +12,17 @@ description: Use when a local project needs a Gitea repo (public by default) on 
 - **Description** — defaults to `<app-name>.apoena.dev`.
 - **Visibility** — defaults to **public**. See [Visibility](#visibility) before choosing private.
 
-## Prerequisite — the tea login
+## Prerequisite — gt and its token
 
-`tea --version` must work and `tea login list` must contain an entry for `git.apoena.dev`. If not:
-`brew install tea` then `tea login add --name apoena --url https://git.apoena.dev --token <PAT>` (PAT from `https://git.apoena.dev/user/settings/applications`).
+`gt` is the official Gitea CLI (`gitea/cli`, which replaced `tea`). `gt --version` must work; if not, `brew install gitea-cli` (or `curl -fsSL https://gitea.com/gitea/cli/raw/branch/main/scripts/install.sh | sh`).
 
-> **The Gitea login may be named anything** (not necessarily `apoena`) and need not be tea's default. Identify it by URL in `tea login list`; capture its **NAME** for `--login` below, and confirm the SSH host/port is `git.apoena.dev:22222`. Do not assume the login name is `apoena`.
+gt authenticates from the environment: `GITEA_TOKEN` is the PAT and `GITEA_CLI_HOST` the instance. The Paseo container sets both. Elsewhere, start every Bash command that calls gt with:
 
-> **`tea login list` showing an entry does not mean the token can create repos.** The PAT behind it may be read-only. There is no cheap non-destructive way to check the scope, so treat `tea repos create` itself as the test and read [Failure modes](#failure-modes) before interpreting its error.
+```bash
+export GITEA_TOKEN="${GITEA_TOKEN:-$TEA_TOKEN}" GITEA_CLI_HOST=https://git.apoena.dev
+```
 
-> **Do not conclude tea is unconfigured from a missing `~/.config/tea/config.yml`.** On macOS the config lives under `~/Library/Application Support/tea/`. `tea login list` is the check; the file path is not.
+Shell state does not carry over between Bash calls, so repeat it each time. Check with `gt auth status`: it must list `https://git.apoena.dev` with source `environment`. No `gt auth login` is needed: `GITEA_TOKEN` takes precedence over any stored login.
 
 ## Create + push
 
@@ -30,19 +31,20 @@ git init -b main
 git add -A
 git status --short    # sanity-check node_modules/dist are NOT staged before committing
 git commit -m "chore: initial scaffold"
-tea repos create --login <login-name> --name <app-name> --description "<app-name>.apoena.dev" --init=false
+export GITEA_TOKEN="${GITEA_TOKEN:-$TEA_TOKEN}" GITEA_CLI_HOST=https://git.apoena.dev
+gt repo create <app-name> --description "<app-name>.apoena.dev"
 # private instead: add --private (see Visibility)
 git remote add origin ssh://git@git.apoena.dev:22222/julien/<app-name>.git
 git push -u origin main
 ```
 
-**Do not pass `--owner julien` to `tea repos create`** — `--owner` is for *organizations*, and passing a user account fails with `Error: GetOrgByName`. Omitting `--owner` creates the repo under the authenticated user. Pass `--login <login-name>` (the NAME from the prerequisite check) since the git.apoena.dev login may not be tea's default.
+The repo is created under the token's user (`julien`); `--org` is only for organizations. Add `--dry-run` to see the request without sending it.
 
 **Do not add `Co-authored-by` to the commit** (per `~/CLAUDE.md`).
 
 ## Visibility
 
-`tea repos create --private` works, given a token that is allowed to create repos at all.
+`gt repo create --private` works, given a token that is allowed to create repos at all.
 
 **Default to public, and keep it public whenever the app will be deployed.** `apoena-coolify-deploy` clones over HTTPS with no credentials and no deploy key, so a private repo fails at the git-clone step of the first deploy. Private is only safe for a repo that stays off Coolify.
 
@@ -50,30 +52,14 @@ When called from **apoena-new**, the answer is always public — that chain ends
 
 ## Failure modes
 
-`tea repos create` fails in three distinguishable ways. Match the message before reacting.
+`gt repo create` fails in two distinguishable ways. Match the message before reacting.
 
-**`Error: this endpoint is not available for public-only tokens`**
-The PAT tea is using cannot create repositories. Nothing you pass on the command line fixes it.
+**`this endpoint is not available for public-only tokens`**
+The PAT in `$GITEA_TOKEN` cannot create repositories. Nothing you pass on the command line fixes it.
 
 Read this one carefully: "public-only" describes the *token*, not the repo's visibility. It is **not** telling you the repo must be public — the call fails identically with and without `--private`. Do not respond by dropping `--private`, and do not ask the user to choose a visibility; the question is moot until the token is fixed.
 
-**Try this first — it is cheap and needs nothing from the browser:**
-
-```bash
-tea login delete <login-name>
-tea login add --name <login-name> --url https://git.apoena.dev --token $TEA_TOKEN
-```
-
-tea's stored login drifts from `$TEA_TOKEN`. The config can hold an old, weaker token while the env var has a good one, and nothing surfaces the difference — `tea login list` shows a healthy-looking row either way, with the same NAME, URL and USER.
-
-**Delete before adding.** Whether `tea login add` overwrites an existing `--name` in place is untested; the one time this was fixed, the entry was deleted first. Do not skip the delete on the assumption that add replaces it.
-
-**Only if that fails**, the token itself is wrong. Gitea's token form has a **"Public only" checkbox separate from the scope checkboxes**; while it is ticked Gitea rejects `POST /user/repos` outright, and granting `write:repository` changes nothing. Ask the user for a new PAT from `https://git.apoena.dev/user/settings/applications` with **"Public only" unchecked** and `write:repository` granted, then re-run the command above.
-
-You cannot tell these two apart yourself — inspecting the stored credential is blocked by the sandbox. Run the re-add, then say which cause it pointed to.
-
-**`Error: GetOrgByName`**
-You passed `--owner julien`. `--owner` is for *organizations*. Omit it — the repo is created under the authenticated user.
+`GITEA_TOKEN` takes precedence over any stored gt login, so the token itself is wrong. Gitea's token form has a **"Public only" checkbox separate from the scope checkboxes**; while it is ticked Gitea rejects `POST /user/repos` outright, and granting `write:repository` changes nothing. Ask the user for a new PAT from `https://git.apoena.dev/user/settings/applications` with **"Public only" unchecked**, `write:repository` and `read:user` granted, to put in `TEA_TOKEN`, then re-run the command above.
 
 **The repo already exists**
 Ask the user whether to push to the existing one or pick a new name.
@@ -93,6 +79,6 @@ Report the visibility you created it with, and both URLs:
 
 <supporting-info>
 
-The Gitea PAT is also available as the env var **`$TEA_TOKEN`**, exported from `~/.dotfiles/zsh/private.zsh` — that's what downstream webhook creation uses. Do NOT parse the tea config file or search the filesystem for a token; the sandbox blocks credential hunting and the env var is authoritative.
+The Gitea PAT is also available as the env var **`$TEA_TOKEN`**, exported from `~/.dotfiles/zsh/private.zsh` — that's what downstream webhook creation uses. Do NOT parse gt's config or keyring or search the filesystem for a token; the sandbox blocks credential hunting and the env var is authoritative.
 
 </supporting-info>

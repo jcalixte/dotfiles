@@ -17,7 +17,7 @@ Call the Coolify **API**. Do NOT try to drive the Coolify **web UI** / a browser
 
 If `$COOLIFY_API_TOKEN` is unset, skip to Step 2. Both `$COOLIFY_API_TOKEN` and `$TEA_TOKEN` (the Gitea PAT) are exported from the user's `~/.dotfiles/zsh/private.zsh`; if either isn't loaded in the current shell (e.g. it was added after the session started), tell the user to `source ~/.dotfiles/zsh/private.zsh` (or open a new terminal) and re-run — do NOT prompt for either inline.
 
-The Gitea PAT is the env var **`$TEA_TOKEN`**. Do NOT parse the tea config file or search the filesystem for a token — the sandbox blocks credential hunting, and the env var is simpler and authoritative. If `$TEA_TOKEN` is unavailable, that's fine: still do 1a–1c and 1e, **skip only 1d**, and hand the user the manual webhook URL + secret to paste (see 1d).
+The Gitea PAT is the env var **`$TEA_TOKEN`**. Do NOT parse gt's config or keyring or search the filesystem for a token — the sandbox blocks credential hunting, and the env var is simpler and authoritative. If `$TEA_TOKEN` is unavailable, that's fine: still do 1a–1c and 1e, **skip only 1d**, and hand the user the manual webhook URL + secret to paste (see 1d).
 
 **Coolify API base:** `https://platform.apoena.dev/api/v1`. Auth: `Authorization: Bearer $COOLIFY_API_TOKEN`.
 
@@ -118,7 +118,7 @@ Whatever the domain, it must resolve to the Coolify host before Step 1 or Coolif
 
 ## Automation requirements
 
-Step 1 runs only if `$COOLIFY_API_TOKEN` is set. Both `$COOLIFY_API_TOKEN` and `$TEA_TOKEN` (the Gitea PAT used for webhook creation in 1d) are exported from `~/.dotfiles/zsh/private.zsh`. Use the env vars directly — do **not** parse the tea config file or run a recursive filesystem `find` for a token (the sandbox blocks credential hunting). If `$TEA_TOKEN` is missing from the current shell, have the user `source ~/.dotfiles/zsh/private.zsh` (or open a new terminal) and re-run; if it stays unavailable, skip the webhook (1d) and hand off manual instructions. The Gitea webhook URL is the same for every Coolify app on this instance — `https://platform.apoena.dev/webhooks/source/gitea/events/manual` — and is hardcoded in the skill; Coolify matches the app by repo URL in the payload.
+Step 1 runs only if `$COOLIFY_API_TOKEN` is set. Both `$COOLIFY_API_TOKEN` and `$TEA_TOKEN` (the Gitea PAT used for webhook creation in 1d) are exported from `~/.dotfiles/zsh/private.zsh`. Use the env vars directly — do **not** parse gt's config or keyring or run a recursive filesystem `find` for a token (the sandbox blocks credential hunting). If `$TEA_TOKEN` is missing from the current shell, have the user `source ~/.dotfiles/zsh/private.zsh` (or open a new terminal) and re-run; if it stays unavailable, skip the webhook (1d) and hand off manual instructions. The Gitea webhook URL is the same for every Coolify app on this instance — `https://platform.apoena.dev/webhooks/source/gitea/events/manual` — and is hardcoded in the skill; Coolify matches the app by repo URL in the payload.
 
 Cached state lives in `~/.config/apoena/coolify.env` — `PROJECT_UUID` and `SERVER_UUID` after the one-time discovery prompt.
 

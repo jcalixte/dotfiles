@@ -33,11 +33,11 @@ Run these checks. If any fail, print the missing tool + remediation and STOP.
 |---|---|---|
 | `node` | `node --version` (≥ 20) | `brew install node` |
 | `pnpm` | `pnpm --version` | `npm i -g pnpm` (or fall back to `npm` — note the choice and use it everywhere below) |
-| `tea` | `tea --version` && `tea login list` contains `git.apoena.dev` | `brew install tea` then `tea login add --name apoena --url https://git.apoena.dev --token <PAT>` (PAT from `https://git.apoena.dev/user/settings/applications`) |
+| `gt` (Gitea CLI) | `gt --version` && `gt auth status` lists `https://git.apoena.dev` | `brew install gitea-cli`; auth comes from `GITEA_TOKEN=$TEA_TOKEN` (PAT from `https://git.apoena.dev/user/settings/applications`), see the note below |
 | `docker` (backend only) | `docker --version` | install OrbStack / Docker Desktop |
 | `gleam` (backend only) | `gleam --version` (≥ 1.0) | `brew install gleam erlang rebar3` |
 
-> **The Gitea login may be named anything** (not necessarily `apoena`) and need not be tea's default. Identify it by URL in `tea login list`; capture its **NAME** (for `--login` in Step 7) and confirm the SSH host/port is `git.apoena.dev:22222`. Do not assume the login name is `apoena` anywhere downstream.
+> gt authenticates from `GITEA_TOKEN` + `GITEA_CLI_HOST`, which the Paseo container sets. Elsewhere, prefix gt commands with `export GITEA_TOKEN="${GITEA_TOKEN:-$TEA_TOKEN}" GITEA_CLI_HOST=https://git.apoena.dev` (shell state does not persist between Bash calls). `gt auth status` must list `https://git.apoena.dev` with source `environment`.
 
 ## Step 2b — DNS for a custom domain (marque; skip for `*.apoena.dev`)
 
@@ -179,22 +179,23 @@ git init -b main
 git add -A
 git status --short    # sanity-check node_modules/dist are NOT staged before committing
 git commit -m "chore: initial scaffold"
-tea repos create --login <login-name> --name <app-name> --description "<app-name>.apoena.dev" --init=false
+export GITEA_TOKEN="${GITEA_TOKEN:-$TEA_TOKEN}" GITEA_CLI_HOST=https://git.apoena.dev
+gt repo create <app-name> --description "<app-name>.apoena.dev"
 git remote add origin ssh://git@git.apoena.dev:22222/julien/<app-name>.git
 git push -u origin main
 ```
 
-**Do not pass `--owner julien` to `tea repos create`** — `--owner` is for *organizations*, and passing a user account fails with `Error: GetOrgByName`. Omitting `--owner` creates the repo under the authenticated user. Pass `--login <login-name>` (the NAME from Step 2) since the git.apoena.dev login may not be tea's default.
+The repo is created under the token's user (`julien`). If `gt repo create` fails, see the Failure modes of the `apoena-gitea-repo` skill.
 
 **Do not add `Co-authored-by` to the commit** (per `~/CLAUDE.md`).
 
-If `tea repos create` fails because the repo already exists, ask the user whether to push to the existing one or pick a new name.
+If `gt repo create` fails because the repo already exists, ask the user whether to push to the existing one or pick a new name.
 
 ## Step 8 — Provision in Coolify (automated)
 
 If `$COOLIFY_API_TOKEN` is unset, skip this step and jump to Step 9. Both `$COOLIFY_API_TOKEN` and `$TEA_TOKEN` (the Gitea PAT) are exported from the user's `~/.dotfiles/zsh/private.zsh`; if either isn't loaded in the current shell (e.g. it was added after the session started), tell the user to `source ~/.dotfiles/zsh/private.zsh` (or open a new terminal) and re-run the skill — do NOT prompt for either inline.
 
-The Gitea PAT is the env var **`$TEA_TOKEN`** (see above). Do NOT parse the tea config file or search the filesystem for a token — the sandbox blocks credential hunting, and the env var is simpler and authoritative. If `$TEA_TOKEN` is unavailable, that's fine: still do 8a–8c and 8e, **skip only 8d**, and hand the user the manual webhook URL + secret to paste (see 8d).
+The Gitea PAT is the env var **`$TEA_TOKEN`** (see above). Do NOT parse gt's config or keyring or search the filesystem for a token — the sandbox blocks credential hunting, and the env var is simpler and authoritative. If `$TEA_TOKEN` is unavailable, that's fine: still do 8a–8c and 8e, **skip only 8d**, and hand the user the manual webhook URL + secret to paste (see 8d).
 
 **Coolify API base:** `https://platform.apoena.dev/api/v1`. Auth: `Authorization: Bearer $COOLIFY_API_TOKEN`.
 
@@ -332,7 +333,7 @@ Skill is opinionated for Vite/Vue/DaisyUI ± Gleam. If the user says "actually I
 
 ## Coolify automation requirements
 
-Step 8 runs only if `$COOLIFY_API_TOKEN` is set. Both `$COOLIFY_API_TOKEN` and `$TEA_TOKEN` (the Gitea PAT used for webhook creation in 8d) are exported from `~/.dotfiles/zsh/private.zsh`. Use the env vars directly — do **not** parse the tea config file or run a recursive filesystem `find` for a token (the sandbox blocks credential hunting). If `$TEA_TOKEN` is missing from the current shell, have the user `source ~/.dotfiles/zsh/private.zsh` (or open a new terminal) and re-run; if it stays unavailable, skip the webhook (8d) and hand off manual instructions. The Gitea webhook URL is the same for every Coolify app on this instance — `https://platform.apoena.dev/webhooks/source/gitea/events/manual` — and is hardcoded in the skill; Coolify matches the app by repo URL in the payload.
+Step 8 runs only if `$COOLIFY_API_TOKEN` is set. Both `$COOLIFY_API_TOKEN` and `$TEA_TOKEN` (the Gitea PAT used for webhook creation in 8d) are exported from `~/.dotfiles/zsh/private.zsh`. Use the env vars directly — do **not** parse gt's config or keyring or run a recursive filesystem `find` for a token (the sandbox blocks credential hunting). If `$TEA_TOKEN` is missing from the current shell, have the user `source ~/.dotfiles/zsh/private.zsh` (or open a new terminal) and re-run; if it stays unavailable, skip the webhook (8d) and hand off manual instructions. The Gitea webhook URL is the same for every Coolify app on this instance — `https://platform.apoena.dev/webhooks/source/gitea/events/manual` — and is hardcoded in the skill; Coolify matches the app by repo URL in the payload.
 
 Cached state lives in `~/.config/apoena/coolify.env` — `PROJECT_UUID` and `SERVER_UUID` after the one-time discovery prompt.
 

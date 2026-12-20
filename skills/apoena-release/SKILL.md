@@ -52,46 +52,44 @@ Never move, delete or re-push an existing tag: a published version is final. To 
 
 ## Step 5 — Watch the release workflow
 
-Owner/repo comes from `git remote get-url origin` (`ssh://git.apoena.dev:22222/<owner>/<repo>.git`). Call the Gitea API with `curl` and `$TEA_TOKEN` (the installed `tea` has no `api` subcommand). Build time depends on the App (about 3 minutes). Never quote a fixed figure: tell the user the time this App's last runs took (the second command in item 1).
+Owner/repo comes from `git remote get-url origin` (`ssh://git.apoena.dev:22222/<owner>/<repo>.git`). Watch the run with `gt`, the Gitea CLI. It authenticates from `GITEA_TOKEN` + `GITEA_CLI_HOST`, which the Paseo container sets; elsewhere start each gt command with `export GITEA_TOKEN="${GITEA_TOKEN:-$TEA_TOKEN}" GITEA_CLI_HOST=https://git.apoena.dev`. Build time depends on the App (about 3 minutes). Never quote a fixed figure: tell the user the time this App's last runs took (the second command in item 1).
 
 **Never block on it.** A foreground Bash loop of several minutes gets cut off when the session ends, and its outcome is lost. Instead:
 
-1. Find the run ID once, right after the tag push. The newest push run is the tag's (this Gitea returns no `head_branch` and no `created_at`, so don't use them); check that its `path` ends with `@refs/tags/vX.Y.Z`:
+1. Find the run ID once, right after the tag push. `-c` resolves the tag in the local clone and keeps only runs of its commit:
 
    ```bash
-   G=https://git.apoena.dev/api/v1; H="Authorization: token $TEA_TOKEN"
-   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs?limit=1" | jq -r '.workflow_runs[0] | "\(.id) \(.path) \(.started_at) \(.status)"'
+   gt run list -R $OWNER/$REPO -c vX.Y.Z -e push -L 1 --json id,status,started_at
    ```
 
-   If it prints an error or nothing, or the `path` names another ref, stop and fix the call.
+   If it prints an error or `[]`, wait a few seconds for Gitea to queue the run and try once more; still nothing → stop and check the tag push.
 
-   Then read how long the last runs took, in seconds, and quote that as the expected time:
+   Then read how long the last runs took and quote that as the expected time:
 
    ```bash
-   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs?limit=6" \
-     | jq -r '.workflow_runs[] | select(.status == "completed") | "\(.id) \(.conclusion) \(((.completed_at // .updated_at) | fromdate) - (.started_at | fromdate))s"'
+   gt run list -R $OWNER/$REPO -L 6 -s completed --json id,conclusion,started_at,completed_at \
+     --jq '.[] | "\(.id) \(.conclusion) \((.completed_at|fromdate) - (.started_at|fromdate))s"'
    ```
 
-2. Follow the job log with `tea`, as a **background** Bash command (`run_in_background: true`, `timeout` 1500000). It exits by itself when the job ends (queued jobs too), and the harness brings you back. Don't write a `while true; sleep` loop or a Monitor for this:
+2. Wait for it with `gt run watch`, as a **background** Bash command (`run_in_background: true`, `timeout` 1800000). It exits by itself when the run completes, polls on through an outage of up to 5 minutes, and the harness brings you back. Don't write a `while true; sleep` loop or a Monitor for this:
 
    ```bash
-   tea actions runs logs <id> --repo $OWNER/$REPO --login apoena --follow > /tmp/run-<id>.log 2>&1; tail -3 /tmp/run-<id>.log
+   gt run watch <id> -R $OWNER/$REPO --timeout 25m > /tmp/run-<id>.log 2>&1; echo "exit=$?"
    ```
 
-   Keep working (or end the turn) while it runs. It ends on job end *or* on one API error, so always read the outcome afterwards:
+   Keep working (or end the turn) while it runs. The exit code is the outcome: `0` success, `5` the run failed, `3` it passed 25 minutes (stuck: link the run and stop), `1` gt itself failed (start it again once). On failure, print the failed steps and their log once:
 
    ```bash
-   G=https://git.apoena.dev/api/v1; H="Authorization: token $TEA_TOKEN"; RUN=<id>
-   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs/$RUN" | jq -r '"\(.status) \(.conclusion)"'
-   curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/actions/runs/$RUN/jobs" \
-     | jq -r '.jobs[].steps[] | select(.conclusion != "success" and .conclusion != "skipped") | "step \(.name): \(.conclusion)"'
+   gt run view <id> -R $OWNER/$REPO --log-failed > /tmp/run-<id>-failed.log 2>&1; grep -m1 -B2 -A20 -i error /tmp/run-<id>-failed.log
    ```
 
-   Still `in_progress`/`queued` → the follow died on an API error: start it again once. A run past 25 minutes is stuck: link the run and stop. On failure, `/tmp/run-<id>.log` holds the full log; grep it instead of fetching it again. If a run ever has several jobs, `--follow` needs `--job <job id>` (from the jobs call).
+The Gitea API calls below use `curl` with `$TEA_TOKEN`:
 
-Use `actions/runs/<id>` (`status` + `conclusion`) and `actions/runs/<id>/jobs` (one line per step). Don't use `actions/tasks`: its `status` lags and says `running` after the run has ended.
+```bash
+G=https://git.apoena.dev/api/v1; H="Authorization: token $TEA_TOKEN"
+```
 
-`success` → go on. `failure` → name the failed step (from the jobs call), link `https://git.apoena.dev/$OWNER/$REPO/actions/runs/<id>` and stop. The usual causes are a compile error or a missing App key secret. Only exception: when the one failed step is "Pin the Release in the Store", the release itself is fine: confirm the APK below, then pin by hand in Step 6. Don't re-run the job: `POST /releases` on an existing tag returns 409. A 401 there means `STORE_GITEA_TOKEN` is missing or revoked (see `apoena-android-app` to make a new one).
+`success` → go on. `failure` → name the failed step (from `--log-failed`), link `https://git.apoena.dev/$OWNER/$REPO/actions/runs/<id>` and stop. The usual causes are a compile error or a missing App key secret. Only exception: when the one failed step is "Pin the Release in the Store", the release itself is fine: confirm the APK below, then pin by hand in Step 6. Don't re-run the job: `POST /releases` on an existing tag returns 409. A 401 there means `STORE_GITEA_TOKEN` is missing or revoked (see `apoena-android-app` to make a new one).
 
 Then confirm the APK is attached:
 
