@@ -9,10 +9,10 @@ export NVM_DIR="$HOME/.nvm"
 if [[ -f "/Users/julien/.docker/init-zsh.sh" ]]; then
   source /Users/julien/.docker/init-zsh.sh || true # Added by Docker Desktop
 fi
-. "$HOME/.cargo/env"
-. "/Users/julien/.deno/env"
-. "/home/julien/.deno/env"
-source /home/julien/.local/share/bash-completion/completions/deno.bash
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+[ -f "/Users/julien/.deno/env" ] && . "/Users/julien/.deno/env"
+[ -f "/home/julien/.deno/env" ] && . "/home/julien/.deno/env"
+[ -f "/home/julien/.local/share/bash-completion/completions/deno.bash" ] && source "/home/julien/.local/share/bash-completion/completions/deno.bash"
 
 # Added by LM Studio CLI (lms)
 export PATH="$PATH:/Users/julien/.lmstudio/bin"
