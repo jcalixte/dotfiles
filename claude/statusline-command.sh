@@ -34,30 +34,59 @@ time_ampm=$(LC_TIME=C date +"%p" | tr '[:upper:]' '[:lower:]')
 # Token usage percentage
 used_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
 
-# --- Build left section (plain text, no ANSI, for width measurement) ---
-if [ -n "$git_branch" ]; then
-  left_plain="${short_path} [ ${git_branch} ] ${time_hm} ${time_ampm}"
-else
-  left_plain="${short_path} [  ] ${time_hm} ${time_ampm}"
+# --- Available width ---
+# Claude Code exports COLUMNS as the full terminal width, but draws the status
+# line inside its own horizontal padding: a line as wide as the terminal gets
+# cut with an ellipsis. Reserve that margin.
+margin=4
+term_width="${COLUMNS:-0}"
+case "$term_width" in ''|*[!0-9]*) term_width=0 ;; esac
+if [ "$term_width" -eq 0 ]; then
+  # No COLUMNS: read the pane size off the parent claude process's tty.
+  ancestor=$PPID
+  for _ in 1 2 3; do
+    [ -z "$ancestor" ] || [ "$ancestor" = "0" ] || [ "$ancestor" = "1" ] && break
+    tty_name=$(ps -o tty= -p "$ancestor" 2>/dev/null | tr -d ' ')
+    if [ -n "$tty_name" ] && [ "$tty_name" != "??" ] && [ "$tty_name" != "?" ]; then
+      # BSD stty takes -f, GNU stty takes -F.
+      term_width=$( { stty -F "/dev/$tty_name" size 2>/dev/null || stty -f "/dev/$tty_name" size 2>/dev/null; } | awk '{print $2}')
+      break
+    fi
+    ancestor=$(ps -o ppid= -p "$ancestor" 2>/dev/null | tr -d ' ')
+  done
+  case "$term_width" in ''|*[!0-9]*|0) term_width=80 ;; esac
 fi
+avail=$(( term_width - margin ))
 
-# --- Build left section with ANSI colors ---
+# --- Left section: path [ branch ] time ---
 # green=32, blue=34, yellow=33, reset=0
-if [ -n "$git_branch" ]; then
-  left_colored=$(printf '\033[32m%s\033[34m [\033[0m \033[33m%s\033[34m ]\033[0m \033[32m%s \033[33m%s\033[0m' \
-    "$short_path" "$git_branch" "$time_hm" "$time_ampm")
-else
-  left_colored=$(printf '\033[32m%s\033[34m [ ]\033[0m \033[32m%s \033[33m%s\033[0m' \
-    "$short_path" "$time_hm" "$time_ampm")
-fi
+build_left() { # $1 = 1 to show the time
+  if [ -n "$git_branch" ]; then
+    left_plain="${short_path} [ ${git_branch} ]"
+    left_colored=$(printf '\033[32m%s\033[34m [\033[0m \033[33m%s\033[34m ]\033[0m' "$short_path" "$git_branch")
+  else
+    left_plain="${short_path} [ ]"
+    left_colored=$(printf '\033[32m%s\033[34m [ ]\033[0m' "$short_path")
+  fi
+  if [ "$1" = 1 ]; then
+    left_plain="${left_plain} ${time_hm} ${time_ampm}"
+    left_colored="${left_colored}$(printf ' \033[32m%s \033[33m%s\033[0m' "$time_hm" "$time_ampm")"
+  fi
+}
 
-# --- Build right section: progress bar + percentage ---
-if [ -n "$used_pct" ]; then
-  bar_width=10
+# --- Right section: percentage + progress bar ---
+build_right() { # $1 = bar width, 0 for the percentage alone
+  right_plain=""
+  right_colored=""
+  [ -z "$used_pct" ] && return
   # Round to nearest integer
   pct_int=$(LC_NUMERIC=C printf '%.0f' "$used_pct")
-  filled=$(( pct_int * bar_width / 100 ))
-  empty=$(( bar_width - filled ))
+  right_plain="${pct_int}%"
+  right_colored=$(printf '\033[35m%s%%\033[0m' "$pct_int")
+  [ "$1" -eq 0 ] && return
+
+  filled=$(( pct_int * $1 / 100 ))
+  empty=$(( $1 - filled ))
 
   # Color: green <= 60%, yellow <= 85%, red > 85%
   if [ "$pct_int" -le 60 ]; then
@@ -75,39 +104,19 @@ if [ -n "$used_pct" ]; then
   bar_empty=$(printf "%${empty}s" "")
   bar_empty=${bar_empty// /░}
 
-  right_plain=" ${pct_int}% [${bar_filled}${bar_empty}]"
-  right_colored=$(printf ' \033[35m%s%%\033[0m \033[34m[\033[0m%s%s\033[34m]\033[0m' \
-    "$pct_int" \
+  right_plain="${right_plain} [${bar_filled}${bar_empty}]"
+  right_colored="${right_colored}$(printf ' \033[34m[\033[0m%s%s\033[34m]\033[0m' \
     "$(printf "${bar_color}%s\033[0m" "$bar_filled")" \
-    "$(printf '\033[2m%s\033[0m' "$bar_empty")")
-else
-  right_plain=""
-  right_colored=""
-fi
+    "$(printf '\033[2m%s\033[0m' "$bar_empty")")"
+}
 
-# --- Right-align: pad between left and right sections ---
-# Claude Code runs this with stdout piped and no controlling tty, so COLUMNS is
-# unset and `tput cols` always reports 80. Read the pane size off the parent
-# claude process's tty so the bar tracks splits and resizes.
-term_width="${COLUMNS:-}"
-if [ -z "$term_width" ]; then
-  ancestor=$PPID
-  for _ in 1 2 3; do
-    [ -z "$ancestor" ] || [ "$ancestor" = "0" ] || [ "$ancestor" = "1" ] && break
-    tty_name=$(ps -o tty= -p "$ancestor" 2>/dev/null | tr -d ' ')
-    if [ -n "$tty_name" ] && [ "$tty_name" != "??" ] && [ "$tty_name" != "?" ]; then
-      # BSD stty takes -f, GNU stty takes -F.
-      term_width=$( { stty -F "/dev/$tty_name" size 2>/dev/null || stty -f "/dev/$tty_name" size 2>/dev/null; } | awk '{print $2}')
-      break
-    fi
-    ancestor=$(ps -o ppid= -p "$ancestor" 2>/dev/null | tr -d ' ')
-  done
-fi
-case "$term_width" in ''|*[!0-9]*) term_width=80 ;; esac
-left_len=${#left_plain}
-right_len=${#right_plain}
-pad=$(( term_width - left_len - right_len ))
+# --- Pick the richest layout that fits, as "show_time:bar_width" ---
+for layout in 1:10 1:5 0:5 0:0; do
+  build_left "${layout%%:*}"
+  build_right "${layout##*:}"
+  pad=$(( avail - ${#left_plain} - ${#right_plain} ))
+  [ "$pad" -ge 1 ] && break
+done
 [ "$pad" -lt 1 ] && pad=1
-padding=$(printf "%${pad}s" "")
 
-printf '%s%s%s' "$left_colored" "$padding" "$right_colored"
+printf '%s%*s%s' "$left_colored" "$pad" "" "$right_colored"
