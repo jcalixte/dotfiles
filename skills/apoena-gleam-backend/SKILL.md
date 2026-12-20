@@ -36,6 +36,53 @@ Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`.
 
+**Tracing.** Every API request gets an OpenTelemetry server span through [apoena_otel](https://hexdocs.pm/apoena_otel/), exported to OpenObserve at observe.apoena.dev once Coolify turns it on (Step 2). Add the package and start the SDK:
+
+```bash
+gleam add apoena_otel
+```
+
+```toml
+# backend/gleam.toml
+[erlang]
+extra_applications = ["opentelemetry_exporter", "opentelemetry"]
+```
+
+The router traces only `/api` paths, skips the health check Coolify polls every 10 s, and names each span after a route template written by hand. Never pass the raw path: a token in a path segment would land in OpenObserve.
+
+```gleam
+import apoena/otel
+import wisp.{type Request, type Response}
+
+pub fn handle_request(req: Request) -> Response {
+  use <- wisp.log_request(req)
+  use <- wisp.rescue_crashes
+  use <- trace(req)
+  case wisp.path_segments(req) {
+    ["api", "health"] -> wisp.ok() |> wisp.string_body("ok")
+    _ -> wisp.not_found()
+  }
+}
+
+fn trace(req: Request, handler: fn() -> Response) -> Response {
+  case wisp.path_segments(req) {
+    ["api", "health"] -> handler()
+    ["api", ..] as segments -> otel.trace(req, route(segments), handler)
+    _ -> handler()
+  }
+}
+
+/// One case per `/api` route of `handle_request`, every variable segment a
+/// `{placeholder}`.
+pub fn route(segments: List(String)) -> String {
+  case segments {
+    _ -> "unmatched"
+  }
+}
+```
+
+Each new route adds a case to `route()`, such as `["api", "items", _] -> "/api/items/{id}"`. A variable route also gets a test that the template holds no sample value: `assert route(["api", "items", "abc"]) == "/api/items/{id}"`.
+
 The backend declares the JSON it sends and receives once, as Gleam types in `wire.gleam`. [typebridge](https://hexdocs.pm/typebridge/) writes the Gleam encoders and decoders and the SPA's TypeScript types from them:
 
 ```bash
@@ -72,6 +119,7 @@ The template already follows these rules. Keep them when you edit it:
 - **Never publish a host port.** Coolify's Traefik already owns host port 80 and routes to the container by label, so `ports: - "80:80"` fails the deploy with `Bind for 0.0.0.0:80 failed: port is already allocated`. Use `expose`, not `ports`, on both services.
 - **Every service has a `healthcheck`.** Without one Coolify reports the app as `running:unknown` and cannot tell a booted container from a crashed one. Both base images are Alpine, so busybox `wget` is available. `web` waits for `api` with `depends_on: {api: {condition: service_healthy}}`. After deploy, the app status must read `running:healthy`.
 - **The SQLite volume is named.** A bind mount (`./data:/app/data`) points at the build artifact directory, which Coolify replaces on each deploy, so the data is lost.
+- **Tracing is off by default.** Coolify only passes the variables the compose file names, so the four `OTEL_*` lines stay in `api`. To turn tracing on, set three variables on the Coolify app: `OTEL_TRACES_EXPORTER=otlp`, `OTEL_EXPORTER_OTLP_ENDPOINT=https://observe.apoena.dev/api/default`, and `OTEL_EXPORTER_OTLP_HEADERS` with the value from the artefacts app (`aerdnxno1s9tdcprxfe0pblh`), marked literal. That value is `Authorization=Basic <base64 of otel-ingest@apoena.dev:token>` for the OpenObserve `otel-ingest` service account, never the root login. Keep the literal space after `Basic`: the Erlang SDK does not URL-decode the header, so `%20` is sent as is and OpenObserve answers 401. Redeploy, call an API route, and the span appears in OpenObserve under the app's service name.
 
 The SPA reaches the API inside the compose network, through nginx. Add this block to `nginx.conf` (from **apoena-spa-scaffold**), inside `server { … }`:
 
