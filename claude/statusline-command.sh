@@ -95,8 +95,9 @@ if [ -z "$term_width" ]; then
   for _ in 1 2 3; do
     [ -z "$ancestor" ] || [ "$ancestor" = "0" ] || [ "$ancestor" = "1" ] && break
     tty_name=$(ps -o tty= -p "$ancestor" 2>/dev/null | tr -d ' ')
-    if [ -n "$tty_name" ] && [ "$tty_name" != "??" ]; then
-      term_width=$(stty -f "/dev/$tty_name" size 2>/dev/null | awk '{print $2}')
+    if [ -n "$tty_name" ] && [ "$tty_name" != "??" ] && [ "$tty_name" != "?" ]; then
+      # BSD stty takes -f, GNU stty takes -F.
+      term_width=$( { stty -F "/dev/$tty_name" size 2>/dev/null || stty -f "/dev/$tty_name" size 2>/dev/null; } | awk '{print $2}')
       break
     fi
     ancestor=$(ps -o ppid= -p "$ancestor" 2>/dev/null | tr -d ' ')
