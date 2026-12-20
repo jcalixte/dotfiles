@@ -29,6 +29,10 @@
       path: kanata/kanata.service
       create: true
       if: '[ `uname` = Linux ]'
+    ~/.config/environment.d/gtk-im.conf:
+      path: environment.d/gtk-im.conf
+      create: true
+      if: '[ `uname` = Linux ]'
     ~/.config/ghostty/config.ghostty:
       path: ghostty/config.ghostty
       create: true
