@@ -37,3 +37,6 @@ keybind = super+alt+arrow_left=goto_split:left
 keybind = super+alt+arrow_right=goto_split:right
 keybind = super+shift+enter=toggle_split_zoom
 keybind = super+ctrl+equal=equalize_splits
+
+# Per-OS overrides: install.conf.yaml links platform.ghostty only on Linux; the ? skips it when missing
+config-file = ?platform.ghostty

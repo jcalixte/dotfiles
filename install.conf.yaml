@@ -36,6 +36,10 @@
     ~/.config/ghostty/config.ghostty:
       path: ghostty/config.ghostty
       create: true
+    ~/.config/ghostty/platform.ghostty:
+      path: ghostty/linux.ghostty
+      create: true
+      if: '[ `uname` = Linux ]'
     # niri: file by file, since cfg/*.kdl include ../shell/, which belongs to the Pond shell
     ~/.config/niri/config.kdl:
       path: niri/config.kdl
