@@ -36,7 +36,7 @@ Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`.
 
-**JSON shapes with typebridge** — the backend declares the JSON it sends and receives once, as Gleam types, and [typebridge](https://hexdocs.pm/typebridge/) writes the Gleam encoders and decoders and the SPA's TypeScript types from them:
+The backend declares the JSON it sends and receives once, as Gleam types in `wire.gleam`. [typebridge](https://hexdocs.pm/typebridge/) writes the Gleam encoders and decoders and the SPA's TypeScript types from them:
 
 ```bash
 gleam add gleam_json
