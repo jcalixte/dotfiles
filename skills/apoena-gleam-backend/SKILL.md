@@ -36,6 +36,8 @@ Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`, substituting `<app_name_snake>`, and write `backend/.dockerignore` holding `build` and `data`. The Dockerfile compiles incrementally, so a local `build/` copied in would be reused as is.
 
+**VM sizing.** The template sets `ERL_FLAGS` for an idle app: one scheduler, one dirty CPU and one dirty IO thread, the minimal allocator profile. Switch to `+S 2:2 +SDio 2` (Line's setting) when the app holds live connections, does heavy computation, or makes many SQLite calls in parallel: sqlight runs every SQLite call on a dirty IO thread, so one thread queues them all. See [server ADR 0002](https://git.apoena.dev/julien/server/src/branch/main/docs/adr/0002-backend-language-criteria.md).
+
 **Tracing.** Every API request gets an OpenTelemetry server span through [wisp_otel](https://hexdocs.pm/wisp_otel/), exported to OpenObserve at observe.apoena.dev once Coolify turns it on (Step 2). Add the package and start the SDK:
 
 ```bash
@@ -151,7 +153,7 @@ This skill only supports Gleam. If the user wants Rust/Node/Go: stop, name what'
 
 ## Files in this skill
 
-- `templates/Dockerfile.gleam` — Gleam build with dependencies in a cached layer → erlang runtime, port 8000.
+- `templates/Dockerfile.gleam` — Gleam build with dependencies in a cached layer → erlang runtime, port 8000, `ERL_FLAGS` sized for an idle app.
 - `templates/docker-compose.yml` — web + api + named SQLite volume, `expose` only, with healthchecks.
 - `templates/wire.gleam` — starter `backend/src/<app_name_snake>/wire.gleam` with one record; its header gives the typebridge command and conventions.
 - `templates/wire_test.gleam` — fails while `wire_json.gleam` or `src/lib/wire.ts` is stale.
