@@ -26,6 +26,9 @@
       "Bash(git -C /Users/julien/jclab/litenote-jetstream log --all --full-history -- server.ts)",
       "Bash(deno check:*)"
     ],
+    "deny": [
+      "Bash(sudo:*)"
+    ],
     "defaultMode": "auto"
   },
   "hooks": {
