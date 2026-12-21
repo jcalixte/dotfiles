@@ -2,7 +2,7 @@
 	name = Julien Calixte
 	email = julien.calixte@theodo.com
 [github]
-  user = jcalixte
+	user = jcalixte
 [filter "lfs"]
 	process = git-lfs filter-process
 	required = true
@@ -14,51 +14,50 @@
 	co = checkout
 	st = status
 	br = branch
-  s = status -s
-  ca = commit --amend --no-edit
-  unstage = reset HEAD
-  up = fetch --all --prune
-  tree = log --graph --pretty=format:'%C(auto)%h - %s [%an] (%C(blue)%ar)%C(auto)%d'
-  bigtree = log --graph --decorate --pretty=format:'%C(auto)%d%n%h %s%+b%n(%G?) %an <%ae> (%C(blue)%ad%C(auto))%n'
-  hist = log --date=short --pretty=format:'%C(auto)%ad %h (%G?) %s [%an] %d'
+	s = status -s
+	ca = commit --amend --no-edit
+	unstage = reset HEAD
+	up = fetch --all --prune
+	tree = log --graph --pretty=format:'%C(auto)%h - %s [%an] (%C(blue)%ar)%C(auto)%d'
+	bigtree = log --graph --decorate --pretty=format:'%C(auto)%d%n%h %s%+b%n(%G?) %an <%ae> (%C(blue)%ad%C(auto))%n'
+	hist = log --date=short --pretty=format:'%C(auto)%ad %h (%G?) %s [%an] %d'
 	autofixup = "!f() { COMMIT=$(git log --pretty=oneline | fzf | awk '{print $1}'); git commit --fixup $COMMIT; GIT_SEQUENCE_EDITOR=: git rebase --autostash --autosquash -i $COMMIT^; }; f"
 	alias = ! git config --get-regexp ^alias\\. | sed -e s/^alias\\.// -e s/\\ /\\ =\\ /
-  freb = "!f() { git log --pretty=oneline | fzf -n 2.. | awk '{print $1\"^\"}' | xargs -o git rebase --autostash -i; }; f"
-  # Get default branch name (copied from <https://stackoverflow.com/a/67672350/14870317>)
-  defaultBranch = !git symbolic-ref refs/remotes/origin/HEAD | cut -d'/' -f4
-  # Clean merged branches (adapted from <https://stackoverflow.com/a/6127884/14870317>)
-  sweepdev = !git branch --merged dev | \
-  grep -E -v " dev$" | \
-  xargs -r git branch -d && git remote prune origin
-  sweep = !git branch --merged $(git defaultBranch) | \
-  grep -E -v " $(git defaultBranch)$" | \
-  xargs -r git branch -d && git remote prune origin
-  # Add a mirror push URL to origin (idempotent: preserves original URL if no explicit push URLs yet)
-  add-mirror = "!f() { git remote set-url --add --push origin $(git remote get-url --push origin); git remote set-url --add --push origin \"$1\"; }; f"
-  remove-mirror = "!f() { git remote set-url --delete --push origin \"$1\"; }; f"
-  source = remote get-url origin
-  urls = remote -v
+	freb = "!f() { git log --pretty=oneline | fzf -n 2.. | awk '{print $1\"^\"}' | xargs -o git rebase --autostash -i; }; f"
+	# Get default branch name (copied from <https://stackoverflow.com/a/67672350/14870317>)
+	defaultBranch = !git symbolic-ref refs/remotes/origin/HEAD | cut -d'/' -f4
+	# Clean merged branches (adapted from <https://stackoverflow.com/a/6127884/14870317>)
+	sweepdev = !git branch --merged dev | \
+		grep -E -v " dev$" | \
+		xargs -r git branch -d && git remote prune origin
+	sweep = !git branch --merged $(git defaultBranch) | \
+		grep -E -v " $(git defaultBranch)$" | \
+		xargs -r git branch -d && git remote prune origin
+	# Add a mirror push URL to origin (idempotent: preserves original URL if no explicit push URLs yet)
+	add-mirror = "!f() { git remote set-url --add --push origin $(git remote get-url --push origin); git remote set-url --add --push origin \"$1\"; }; f"
+	remove-mirror = "!f() { git remote set-url --delete --push origin \"$1\"; }; f"
+	source = remote get-url origin
+	urls = remote -v
 [push]
 	default = current
 	followTags = false
 [submodule]
 	recurse = true
 [pull]
-	default = current
 	rebase = true
 [core]
 	editor = zed --wait
 	pager = delta
 [interactive]
-    diffFilter = delta --color-only
+	diffFilter = delta --color-only
 
 [delta]
-    navigate = true  # use n and N to move between diff sections
-    dark = true      # or light = true, or omit for auto-detection
-    side-by-side = true
+	navigate = true  # use n and N to move between diff sections
+	dark = true      # or light = true, or omit for auto-detection
+	side-by-side = true
 
 [merge]
-	  conflictstyle = diff3
+	conflictstyle = zdiff3
 
 # Per-OS settings, linked by install.conf.yaml
 [include]
