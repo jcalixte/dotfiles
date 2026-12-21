@@ -1,3 +1,7 @@
+- defaults:
+    link:
+      create: true
+
 - clean: ["~"]
 
 - link:
@@ -5,9 +9,7 @@
     ~/.bash_profile: bash_profile
     ~/.bashrc: bashrc
     ~/.gitconfig: gitconfig
-    ~/.ssh/config:
-      path: ssh/config
-      create: true
+    ~/.ssh/config: ssh/config
     ~/.czrc: czrc
     ~/.zprofile: zprofile
     ~/.zshrc: zshrc
@@ -16,51 +18,37 @@
     ~/.claude/statusline-command.sh: claude/statusline-command.sh
     ~/.claude/skills: skills
     # Zed: file by file, since Zed writes its own state (prompts, conversations) in ~/.config/zed
-    ~/.config/zed/settings.json:
-      path: zed/settings.json
-      create: true
+    ~/.config/zed/settings.json: zed/settings.json
     ~/.config/zed/keymap.json: zed/keymap.json
     ~/.config/zed/snippets: zed/snippets
-    ~/.config/kanata/kanata.kbd:
-      path: kanata/kanata.kbd
-      create: true
+    ~/.config/kanata/kanata.kbd: kanata/kanata.kbd
     ~/.config/kanata/CLAUDE.md: kanata/CLAUDE.md
     ~/.config/systemd/user/kanata.service:
       path: kanata/kanata.service
-      create: true
       if: '[ `uname` = Linux ]'
     ~/.config/environment.d/gtk-im.conf:
       path: environment.d/gtk-im.conf
-      create: true
       if: '[ `uname` = Linux ]'
     ~/.hammerspoon/init.lua:
       path: hammerspoon/init.lua
-      create: true
       if: '[ `uname` = Darwin ]'
-    ~/.config/ghostty/config.ghostty:
-      path: ghostty/config.ghostty
-      create: true
+    ~/.config/ghostty/config.ghostty: ghostty/config.ghostty
     ~/.config/ghostty/platform.ghostty:
       path: ghostty/linux.ghostty
-      create: true
       if: '[ `uname` = Linux ]'
     # niri: file by file, since cfg/*.kdl include ../shell/, which belongs to the Pond shell
     ~/.config/niri/config.kdl:
       path: niri/config.kdl
-      create: true
       if: '[ `uname` = Linux ]'
     ~/.config/niri/cfg/:
       path: niri/cfg/*.kdl
       glob: true
-      create: true
       if: '[ `uname` = Linux ]'
     ~/.local/bin/clean:
       path: niri/clean
-      create: true
       if: '[ `uname` = Linux ]'
     ~/.local/bin/balance:
       path: niri/balance
-      create: true
       if: '[ `uname` = Linux ]'
     # vicinae: settings.json is rewritten by its GUI, so it only imports custom.json, which holds the real config
     ~/.config/vicinae/settings.json:
@@ -69,12 +57,10 @@
       if: '[ `uname` = Linux ]'
     ~/.config/vicinae/custom.json:
       path: vicinae/custom.json
-      create: true
       if: '[ `uname` = Linux ]'
     # Arch ships Zed's CLI as zeditor (zed is the ZFS event daemon there)
     ~/.local/bin/zed:
       path: /usr/bin/zeditor
-      create: true
       if: '[ -x /usr/bin/zeditor ]'
 
 # Rectangle: imported, not linked, since cfprefsd replaces a symlinked plist with a plain file
