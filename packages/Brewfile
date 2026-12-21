@@ -1,4 +1,8 @@
 # brew bundle --file packages/Brewfile
+# Not here, installed by their own scripts: deno (~/.deno), bun (~/.bun), Zed; img2pdf comes from pip.
+
+tap "jcalixte/tap"
+tap "webstonehq/tap"
 
 # Shell
 brew "fzf"
@@ -10,39 +14,82 @@ brew "jq"
 brew "jless"
 brew "yazi"
 brew "lolcat"
+brew "just"
+brew "goat"
+brew "watchexec"
+brew "ast-grep"
+brew "neovim"
+brew "openssh"
+brew "websocat"
 
 # Git
 brew "git"
-brew "git-lfs"
 brew "git-delta"
+brew "git-cliff"
 brew "gh"
 brew "lazygit"
+brew "gitea-cli"
+brew "transcrypt"
+brew "act"
 
 # Languages and runtimes
-brew "fnm"
 brew "pnpm"
-brew "deno"
-tap "oven-sh/bun"
-brew "oven-sh/bun/bun"
 brew "rbenv"
 brew "ruby-build"
+brew "jenv"
 brew "erlang"
+brew "gleam"
+brew "pipx"
+brew "llm"
+brew "exercism"
 
-# Images and printing (splitimg, printa3)
+# Mobile
+brew "cocoapods"
+brew "xcodegen"
+brew "bundletool"
+brew "scrcpy"
+
+# Infra and data
+brew "colima"
+brew "flyctl"
+brew "duckdb"
+brew "dbmate"
+brew "hledger"
+
+# Images, diagrams and printing (splitimg, printa3)
 brew "imagemagick"
 brew "optipng"
-brew "img2pdf"
+brew "pngpaste"
+brew "graphviz"
+brew "alloy-analyzer"
+
+# Own tools
+brew "jcalixte/tap/printboard"
+brew "jcalixte/tap/tinyimg"
+brew "webstonehq/tap/tuxedo"
 
 # Keyboard
 brew "kanata"
 
 # Apps
 cask "ghostty"
-cask "zed"
 cask "hammerspoon"
 cask "rectangle"
-cask "orbstack"
+cask "alt-tab"
+cask "docker-desktop"
 cask "zulu@17"
 cask "gcloud-cli"
-cask "font-meslo-lg-nerd-font"
-cask "font-jetbrains-mono"
+cask "bruno"
+cask "discord"
+cask "openscad@snapshot"
+cask "jcalixte/tap/apoena-store"
+cask "jcalixte/tap/cmd-tab"
+cask "jcalixte/tap/cran"
+cask "jcalixte/tap/starkit"
+
+# Fonts
+cask "font-fantasque-sans-mono"
+cask "font-fira-code"
+cask "font-fira-code-nerd-font"
+cask "font-monaspace"
+cask "font-symbols-only-nerd-font"
