@@ -12,6 +12,10 @@ setopt auto_cd auto_pushd pushd_ignore_dups pushdminus
 alias -g ...='../..'
 alias -g ....='../../..'
 alias -- -='cd -'
+alias l='ls -lah'
+alias ll='ls -lh'
+alias la='ls -lAh'
+alias md='mkdir -p'
 
 # Misc
 setopt interactive_comments long_list_jobs
