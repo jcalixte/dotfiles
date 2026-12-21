@@ -1,4 +1,4 @@
-Include /Users/julien/.colima/ssh_config
+Include ~/.colima/ssh_config
 
 # Added by OrbStack: 'orb' SSH host for Linux machines
 # This only works if it's at the top of ssh_config (before any Host blocks).
