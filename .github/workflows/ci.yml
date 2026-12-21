@@ -13,4 +13,4 @@ jobs:
       - name: shellcheck
         run: shellcheck -s bash -e SC1090,SC1091 install claude/statusline-command.sh bashrc bash_profile profile
       - name: zsh syntax
-        run: for f in zshrc zshenv zprofile zsh/*.zsh niri/clean niri/balance; do zsh -n "$f"; done
+        run: for f in zshrc zshenv zsh/*.zsh niri/clean niri/balance; do zsh -n "$f"; done
