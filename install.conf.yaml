@@ -33,6 +33,10 @@
       path: environment.d/gtk-im.conf
       create: true
       if: '[ `uname` = Linux ]'
+    ~/.hammerspoon/init.lua:
+      path: hammerspoon/init.lua
+      create: true
+      if: '[ `uname` = Darwin ]'
     ~/.config/ghostty/config.ghostty:
       path: ghostty/config.ghostty
       create: true
