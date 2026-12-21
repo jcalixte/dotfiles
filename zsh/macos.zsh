@@ -1,8 +1,6 @@
-# ZSH_THEME="amuse"
-
 # java_home forks (~19ms), so pin the path and only query if it's gone.
 JAVA_HOME=/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home
-[[ -x $JAVA_HOME/bin/java ]] || JAVA_HOME=$(/usr/libexec/java_home -v 17)
+[[ -x $JAVA_HOME/bin/java ]] || JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null)
 export JAVA_HOME
 
 export EDITOR="zed"
@@ -58,7 +56,7 @@ function teeclip {
 }
 alias tclip=teeclip
 
-. "/Users/julien/.deno/env"
+[[ -f $HOME/.deno/env ]] && . $HOME/.deno/env
 
 # Images
 splitimg() {

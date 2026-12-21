@@ -1,5 +1,3 @@
-ZSH_THEME="amuse"
-
 export EDITOR="zed"
 alias note="cd ~/jcnote/notes && zed ~/jcnote/notes > /dev/null 2>&1 & gl & gctw &"
 
