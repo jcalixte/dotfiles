@@ -50,7 +50,7 @@
 	<key>footprintAnimationDurationMultiplier</key>
 	<real>0.75</real>
 	<key>gapSize</key>
-	<real>6.0</real>
+	<real>6</real>
 	<key>hapticFeedbackOnSnap</key>
 	<integer>1</integer>
 	<key>hideMenubarIcon</key>
@@ -78,7 +78,7 @@
 	<key>maximize</key>
 	<dict>
 		<key>keyCode</key>
-		<integer>46</integer>
+		<integer>41</integer>
 		<key>modifierFlags</key>
 		<integer>786432</integer>
 	</dict>
