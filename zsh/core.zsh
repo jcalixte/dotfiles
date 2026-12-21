@@ -37,14 +37,17 @@ bindkey -M menuselect '^o' accept-and-infer-next-history
 
 # Full security check only once a day, the rest of the time trust the dump.
 autoload -Uz compinit
-_zcompdump=$HOME/.cache/zsh/zcompdump
-mkdir -p $_zcompdump:h
-if [[ -n $_zcompdump(#qN.mh+24) || ! -s $_zcompdump ]]; then
-  compinit -u -d $_zcompdump
-else
-  compinit -C -d $_zcompdump
-fi
-unset _zcompdump
+() {
+  setopt local_options extended_glob
+  local dump=$HOME/.cache/zsh/zcompdump
+  mkdir -p $dump:h
+  local -a stale=($dump(N.mh+24))
+  if (( $#stale )) || [[ ! -s $dump ]]; then
+    compinit -u -d $dump
+  else
+    compinit -C -d $dump
+  fi
+}
 autoload -Uz bashcompinit && bashcompinit
 
 # Key bindings (emacs mode, prefix history search on arrows)
