@@ -16,9 +16,6 @@ if (( $+commands[fnm] )); then
   eval "$(fnm env --use-on-cd --corepack-enabled --version-file-strategy=recursive)"
 fi
 
-# Cargo
-[[ -f $HOME/.cargo/env ]] && source $HOME/.cargo/env
-
 # RVM
 [[ -s $HOME/.rvm/scripts/rvm ]] && source $HOME/.rvm/scripts/rvm
 
