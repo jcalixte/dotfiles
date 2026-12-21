@@ -35,6 +35,8 @@ jobs:
           "$HOME/.dotfiles/install"
           test -L "$HOME/.zshrc"
           test -L "$HOME/.claude/skills"
+          test -L "$HOME/.config/git/platform.gitconfig"
+          git config --global --list >/dev/null
       - name: Interactive zsh starts without errors
         run: |
           export HOME="$RUNNER_TEMP/home"
