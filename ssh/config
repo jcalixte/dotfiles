@@ -10,3 +10,11 @@ Host *
 Host remarkable
   HostName 192.168.1.21
   User root
+
+Host pi
+  HostName 192.168.1.36
+  User pi
+
+Host apo
+  HostName 51.77.135.129
+  User debian

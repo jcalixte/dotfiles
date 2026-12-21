@@ -1,8 +1,6 @@
-alias c='code .'
 alias ze='zed .'
 alias v='vim .'
 alias lsc='ls -lah | lolcat'
-alias gbr="git branch --merged | grep -v "master" | xargs git branch -D"
 alias chgho="$EDITOR ~/.config/ghostty/config.ghostty"
 alias chzsh="$EDITOR ~/.zshrc"
 alias srczsh="source ~/.zshrc"
@@ -18,12 +16,11 @@ alias gpf='git push --force-with-lease=$(git symbolic-ref --short HEAD):$(git re
 alias gcaf="gaa && git commit --amend --no-edit && gpf"
 alias gpuo='git push --set-upstream origin $(git branch --show-current)'
 alias gitfiles='git log --pretty=format: --name-only --since="7 days ago" | sort | uniq'
-alias gw="watch -n 300 \"git pull && (git ls-files --modified --others --exclude-standard | grep . > /dev/null) && { git add . ; git commit -m 'autocommit' ; git push; }\""
-alias gcgh='function _clone_github() {
-    repo_url="https://github.com/$1.git"
-    folder_name="${2:-$(basename "$1")}"
-    git clone "$repo_url" "$folder_name" && cd "$folder_name"
-}; _clone_github'
+# gcgh owner/repo [folder]: clone from GitHub and cd into it
+gcgh() {
+  local folder=${2:-${1:t}}
+  git clone "https://github.com/$1.git" "$folder" && cd "$folder"
+}
 
 # folder shortcuts
 alias lab="cd ~/lab"
@@ -39,8 +36,8 @@ function tf {
 }
 
 alias tct="tiny-care-terminal"
-alias sshpi="ssh pi@192.168.1.36"
-alias sshapo="ssh debian@51.77.135.129"
+alias sshpi="ssh pi"
+alias sshapo="ssh apo"
 
 # pnpm commands
 alias p='pnpm'
