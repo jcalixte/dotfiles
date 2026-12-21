@@ -65,14 +65,17 @@ source $DOTFILES/zsh/notes.zsh
 [[ -f ~/.config/tabtab/zsh/__tabtab.zsh ]] && source ~/.config/tabtab/zsh/__tabtab.zsh
 [[ -f ~/.docker/init-zsh.sh ]] && source ~/.docker/init-zsh.sh
 
-if (( $+commands[zoxide] )); then
-  _zoxide_cache=$HOME/.cache/zsh/zoxide.zsh
-  if [[ ! -s $_zoxide_cache || $commands[zoxide] -nt $_zoxide_cache ]]; then
-    mkdir -p $_zoxide_cache:h && zoxide init zsh >| $_zoxide_cache
+# Init scripts tools print, cached until the binary changes.
+_source_init() {
+  local cache=$HOME/.cache/zsh/$1.zsh
+  if [[ ! -s $cache || $commands[$1] -nt $cache ]]; then
+    mkdir -p $cache:h && "$@" >| $cache
   fi
-  source $_zoxide_cache
-  unset _zoxide_cache
-fi
+  source $cache
+}
+(( $+commands[fzf] )) && [[ -t 0 ]] && _source_init fzf --zsh
+(( $+commands[zoxide] )) && _source_init zoxide init zsh
+unfunction _source_init
 
 gcu() {
   git add --all
