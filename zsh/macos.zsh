@@ -22,9 +22,6 @@ fi
 # Homebrew-installed tools
 path=(/opt/homebrew/opt/erlang/bin /opt/homebrew/share/google-cloud-sdk/bin $path)
 
-# OrbStack (docker, kubectl, orb)
-[[ -d $HOME/.orbstack/bin ]] && path+=($HOME/.orbstack/bin)
-
 # Aliases
 alias podinstall="cd ios && bundle exec pod install && cd .."
 alias resetkanata='sudo launchctl kickstart -k system/com.kanata'
