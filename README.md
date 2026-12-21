@@ -33,6 +33,7 @@ chsh -s "$(command -v zsh)"
 | `zed/`, `ghostty/` | editor and terminal |
 | `niri/`, `vicinae/`, `kanata/`, `environment.d/` | Linux desktop: window manager, launcher, keyboard remapping |
 | `hammerspoon/`, `rectangle/` | macOS window management |
+| `pam/` | Howdy face unlock for `sudo` and Pond's lockscreen (Linux) |
 | `packages/` | package lists for pacman, the AUR and Homebrew |
 
 ## Per-OS config
@@ -43,6 +44,17 @@ Shared files stay OS-neutral. What differs lives in a per-OS file:
 - or zsh sources it at startup (`zsh/linux.zsh`, `zsh/macos.zsh`).
 
 Rectangle's plist is imported with `defaults import` instead of linked, since macOS replaces a symlinked plist with a plain file.
+
+## Face unlock (Linux)
+
+Howdy uses the webcam's infrared sensor to unlock `sudo` and Pond's lockscreen, with the password as fallback. Login at boot keeps the password, since gnome-keyring unlocks with it. After `./install` and installing `howdy`:
+
+```sh
+sudo pam/install   # copies pam/pond-lock, adds Howdy to /etc/pam.d/sudo, points Howdy at the IR camera
+sudo howdy add     # once per pose or lighting; three or four models match reliably
+```
+
+The PAM files are copied, not linked: `/etc/pam.d` must stay root-owned. `niri/cfg/misc.kdl` sets `POND_PAM_SERVICE`, so the lockscreen uses `pond-lock`. Claude Code denies `sudo` in `claude/settings.json`, since Howdy would otherwise approve an agent's `sudo` while you sit at the desk.
 
 ## Private config
 
