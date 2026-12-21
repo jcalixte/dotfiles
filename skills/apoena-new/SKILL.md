@@ -20,6 +20,7 @@ Ask in this order:
 1. **App name** (kebab-case, lowercase). Used for the local folder, the Gitea repo, and the subdomain prefix. Example: `qrcode`.
 2. **Backend?** (default: no). If yes, the stack is Gleam (`wisp` + `mist`). Skill does not support other backends — if the user wants something else, stop and ask them to scaffold the backend manually.
 3. **SQLite?** Default: yes if backend was chosen, no if SPA-only. (A SPA can still use SQLite via the backend; offering it for SPA-only means "set up the volume now even though there's nothing using it yet" — discourage that.)
+   **VM profile** (backend only): `idle` (default) or `busy` for an app with live connections, heavy computation or many SQLite calls at once. See the VM profile section of the apoena-gleam-backend skill.
 4. **Local scaffold path.** Default: `$PWD/<app-name>`. **If the current directory is already named `<app-name>` (or already holds the project's design docs), scaffold into the current directory instead of a nested `<app-name>/<app-name>` — confirm this with the user.**
 5. **Subdomain / domain.** Default: `<app-name>.apoena.dev`. Confirm. If the user gives a **custom apex bought via marque** (not under `apoena.dev`, e.g. `typoena.app`), flag it — Step 2b provisions its DNS in the PDS, and it must already be registered in marque.
 6. **Primary color** (hex, e.g. `#570DF8`). Default: `#570DF8` (DaisyUI default). Used both as the Tailwind v4 `--color-primary` and as the favicon stroke color.
@@ -130,6 +131,8 @@ If SQLite was selected: `gleam add sqlight` and create `src/<app_name_snake>/db.
 Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/health` returning `200 ok`. Bind `mist` to port `8000`.
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`, substituting `<app_name_snake>`, and write `backend/.dockerignore` holding `build` and `data`. The Dockerfile compiles incrementally, so a local `build/` copied in would be reused as is.
+
+The template's `ERL_FLAGS` line is the `idle` VM profile. For `busy`, swap it for the `busy` line given in the apoena-gleam-backend skill's VM profile section.
 
 **Zed format-on-save** — merge `templates/zed-gleam.json` into the project-root `.zed/settings.json`, creating the file when the project has none:
 
