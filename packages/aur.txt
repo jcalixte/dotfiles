@@ -1,2 +1,4 @@
 # AUR: paru -S --needed - < <(grep -v '^#' packages/aur.txt)
 kanata-bin
+# howdy pulls python-dlib, whose PKGBUILD also builds a CUDA variant: set _build_cuda=0 in the review to skip ~7 GB of CUDA
+howdy
