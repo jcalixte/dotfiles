@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Face unlock with Howdy: run as root after `paru -S howdy`, rerun safely.
+# Copies, never links: /etc/pam.d must stay root-owned, or any process running
+# as the user could rewrite how sudo authenticates.
+
+set -euo pipefail
+
+if [ "$(id -u)" -ne 0 ]; then
+	echo "run with sudo" >&2
+	exit 1
+fi
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+install -m 644 -o root -g root pond-lock /etc/pam.d/pond-lock
+
+if ! grep -q pam_howdy /etc/pam.d/sudo; then
+	sed -i '/^auth\s*include\s*system-auth/i auth\t\tsufficient\tpam_howdy.so' /etc/pam.d/sudo
+fi
+
+ir_camera=""
+for dev in /dev/v4l/by-id/*-video-index*; do
+	if v4l2-ctl -d "$dev" --list-formats 2>/dev/null | grep -q "'GREY'"; then
+		ir_camera="$dev"
+		break
+	fi
+done
+
+if [ -n "$ir_camera" ]; then
+	sed -i "s|^device_path = .*|device_path = $ir_camera|" /etc/howdy/config.ini
+	echo "Howdy camera: $ir_camera"
+else
+	echo "no infrared camera found, set device_path in /etc/howdy/config.ini" >&2
+fi
+
+echo "Register your face with: sudo howdy add"
