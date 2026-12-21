@@ -9,6 +9,9 @@
     ~/.bash_profile: bash_profile
     ~/.bashrc: bashrc
     ~/.gitconfig: gitconfig
+    ~/.config/git/platform.gitconfig:
+      path: git/linux.gitconfig
+      if: '[ `uname` = Linux ]'
     ~/.ssh/config: ssh/config
     ~/.czrc: czrc
     ~/.zprofile: zprofile
@@ -62,6 +65,12 @@
     ~/.local/bin/zed:
       path: /usr/bin/zeditor
       if: '[ -x /usr/bin/zeditor ]'
+
+# Same target as the Linux link above, so it needs its own block
+- link:
+    ~/.config/git/platform.gitconfig:
+      path: git/macos.gitconfig
+      if: '[ `uname` = Darwin ]'
 
 # Rectangle: imported, not linked, since cfprefsd replaces a symlinked plist with a plain file
 - shell:

@@ -1,0 +1,4 @@
+[credential "https://git.apoena.dev"]
+	useHttpPath = true
+	helper =
+	helper = !gt auth git-credential --host https://git.apoena.dev

@@ -46,14 +46,7 @@
 	rebase = true
 [core]
 	editor = zed --wait
-[safe]
-	directory = /Users/julien/.dotfiles/dotbot
-  directory = /Users/julien/.dotfiles/dotbot/lib/pyyaml
-	directory = /Users/julien/.dotfiles/.git/modules/dotbot
-
-[core]
-    pager = delta
-
+	pager = delta
 [interactive]
     diffFilter = delta --color-only
 
@@ -64,7 +57,7 @@
 
 [merge]
 	  conflictstyle = diff3
-[credential "https://git.apoena.dev"]
-	useHttpPath = true
-	helper = 
-	helper = !GITEA_CLI_CONFIG_DIR='/Users/julien/Library/Application Support/gitea-cli' /opt/homebrew/bin/gt auth git-credential --host https://git.apoena.dev
+
+# Per-OS settings, linked by install.conf.yaml
+[include]
+	path = ~/.config/git/platform.gitconfig

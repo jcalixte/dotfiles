@@ -1,0 +1,7 @@
+[credential "https://git.apoena.dev"]
+	useHttpPath = true
+	helper =
+	helper = !GITEA_CLI_CONFIG_DIR=\"$HOME/Library/Application Support/gitea-cli\" /opt/homebrew/bin/gt auth git-credential --host https://git.apoena.dev
+[safe]
+	directory = ~/.dotfiles/dotbot
+	directory = ~/.dotfiles/.git/modules/dotbot
