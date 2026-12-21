@@ -1,0 +1,40 @@
+# Official repos: sudo pacman -S --needed - < <(grep -v '^#' packages/arch.txt)
+# Shell
+zsh
+fzf
+zoxide
+bat
+ripgrep
+fd
+jq
+jless
+yazi
+lolcat
+# Git
+git
+git-lfs
+git-delta
+github-cli
+lazygit
+# Languages and runtimes
+fnm
+nodejs
+pnpm
+deno
+bun
+rbenv
+ruby-build
+python
+# Desktop
+ghostty
+zed
+niri
+xwayland-satellite
+wl-clipboard
+ttf-meslo-nerd
+ttf-jetbrains-mono
+tailscale
+# Images and printing (splitimg, printa3)
+imagemagick
+optipng
+img2pdf

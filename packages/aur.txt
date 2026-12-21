@@ -1,0 +1,2 @@
+# AUR: paru -S --needed - < <(grep -v '^#' packages/aur.txt)
+kanata-bin

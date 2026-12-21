@@ -1,0 +1,48 @@
+# brew bundle --file packages/Brewfile
+
+# Shell
+brew "fzf"
+brew "zoxide"
+brew "bat"
+brew "ripgrep"
+brew "fd"
+brew "jq"
+brew "jless"
+brew "yazi"
+brew "lolcat"
+
+# Git
+brew "git"
+brew "git-lfs"
+brew "git-delta"
+brew "gh"
+brew "lazygit"
+
+# Languages and runtimes
+brew "fnm"
+brew "pnpm"
+brew "deno"
+tap "oven-sh/bun"
+brew "oven-sh/bun/bun"
+brew "rbenv"
+brew "ruby-build"
+brew "erlang"
+
+# Images and printing (splitimg, printa3)
+brew "imagemagick"
+brew "optipng"
+brew "img2pdf"
+
+# Keyboard
+brew "kanata"
+
+# Apps
+cask "ghostty"
+cask "zed"
+cask "hammerspoon"
+cask "rectangle"
+cask "orbstack"
+cask "zulu@17"
+cask "gcloud-cli"
+cask "font-meslo-lg-nerd-font"
+cask "font-jetbrains-mono"
