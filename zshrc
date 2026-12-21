@@ -59,7 +59,7 @@ export FZF_COMPLETION_TRIGGER=','
 
 source $DOTFILES/zsh/git.zsh
 source $DOTFILES/zsh/alias.zsh
-source $DOTFILES/zsh/git-fzf.zsh
+source $DOTFILES/zsh/plugins/fzf-git.sh/fzf-git.sh
 source $DOTFILES/zsh/notes.zsh
 
 [[ -f ~/.config/tabtab/zsh/__tabtab.zsh ]] && source ~/.config/tabtab/zsh/__tabtab.zsh

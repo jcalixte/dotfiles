@@ -10,3 +10,6 @@
 [submodule "zsh/plugins/zsh-autopair"]
 	path = zsh/plugins/zsh-autopair
 	url = https://github.com/hlissner/zsh-autopair
+[submodule "zsh/plugins/fzf-git.sh"]
+	path = zsh/plugins/fzf-git.sh
+	url = https://github.com/junegunn/fzf-git.sh

@@ -26,7 +26,7 @@ chsh -s "$(command -v zsh)"
 | Path | What |
 |---|---|
 | `zshrc`, `zsh/` | zsh, no framework. `core.zsh` holds history, completion and key bindings, `git.zsh` the git aliases, `linux.zsh` / `macos.zsh` the per-OS parts |
-| `zsh/plugins/` | submodules: spaceship prompt, zsh-autosuggestions, zsh-autopair |
+| `zsh/plugins/` | submodules: spaceship prompt, zsh-autosuggestions, zsh-autopair, fzf-git.sh |
 | `gitconfig`, `git/` | git; `git/linux.gitconfig` or `git/macos.gitconfig` is linked as `~/.config/git/platform.gitconfig` and included |
 | `ssh/config` | ssh hosts |
 | `claude/`, `skills/` | Claude Code settings, status line and skills, linked into `~/.claude` |
