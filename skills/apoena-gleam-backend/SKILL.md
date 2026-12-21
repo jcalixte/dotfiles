@@ -10,6 +10,7 @@ description: Use when an apoena app needs a backend — scaffolds a Gleam (wisp 
 - **App name** (kebab-case) — the Gleam project uses its snake_case form, `<app_name_snake>`.
 - **Project root** — the repo root; the backend lands in `<root>/backend`.
 - **SQLite?** — default yes for a backend. Adds `sqlight`, a `data/app.db`, and the compose volume.
+- **VM profile** — `idle` (default) or `busy`. Pick `busy` when the app holds live connections (Server-Sent Events, WebSockets), runs heavy computation, or makes many SQLite calls at once. Decides the `ERL_FLAGS` line in the Dockerfile (Step 1).
 
 ## Prerequisites
 
@@ -36,7 +37,20 @@ Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`, substituting `<app_name_snake>`, and write `backend/.dockerignore` holding `build` and `data`. The Dockerfile compiles incrementally, so a local `build/` copied in would be reused as is.
 
-**VM sizing.** The template sets `ERL_FLAGS` for an idle app: one scheduler, one dirty CPU and one dirty IO thread, the minimal allocator profile. Switch to `+S 2:2 +SDio 2` (Line's setting) when the app holds live connections, does heavy computation, or makes many SQLite calls in parallel: sqlight runs every SQLite call on a dirty IO thread, so one thread queues them all. See [server ADR 0002](https://git.apoena.dev/julien/server/src/branch/main/docs/adr/0002-backend-language-criteria.md).
+**VM profile.** The template's `ERL_FLAGS` line is the `idle` profile. For `busy`, replace that line and its comment with the `busy` ones below. Both keep one dirty CPU thread, one async thread, no busy waiting and the minimal allocator profile; they differ in schedulers and dirty IO threads.
+
+| Profile | Schedulers | Dirty IO | VM threads | Pick it when | Cost |
+|---|---|---|---|---|---|
+| `idle` | 1 | 1 | about 9 | requests wait on the network or on a few SQLite calls; nothing stays connected | 5 to 15% lower peak throughput, which an idle app never reaches |
+| `busy` | 2 | 2 | about 12 | live connections, heavy computation, or SQLite calls in parallel | gives back part of the memory saving |
+
+sqlight runs every SQLite call on a dirty IO thread, so with `idle` one slow write queues every read behind it. Against the VM defaults, `idle` measured 16 to 27 MiB less locally and about 10 MiB less in production (server [ADR 0002](https://git.apoena.dev/julien/server/src/branch/main/docs/adr/0002-backend-language-criteria.md)).
+
+```dockerfile
+# Two schedulers and two dirty IO threads: live connections and parallel SQLite calls
+# (sqlight runs them on dirty IO) would queue on one. See server ADR 0002.
+ENV ERL_FLAGS="+S 2:2 +SDcpu 1:1 +SDio 2 +A 1 +sbwt none +sbwtdcpu none +sbwtdio none +Mea min"
+```
 
 **Tracing.** Every API request gets an OpenTelemetry server span through [wisp_otel](https://hexdocs.pm/wisp_otel/), exported to OpenObserve at observe.apoena.dev once Coolify turns it on (Step 2). Add the package and start the SDK:
 
@@ -153,7 +167,7 @@ This skill only supports Gleam. If the user wants Rust/Node/Go: stop, name what'
 
 ## Files in this skill
 
-- `templates/Dockerfile.gleam` — Gleam build with dependencies in a cached layer → erlang runtime, port 8000, `ERL_FLAGS` sized for an idle app.
+- `templates/Dockerfile.gleam` — Gleam build with dependencies in a cached layer → erlang runtime, port 8000, `ERL_FLAGS` for the `idle` VM profile.
 - `templates/docker-compose.yml` — web + api + named SQLite volume, `expose` only, with healthchecks.
 - `templates/wire.gleam` — starter `backend/src/<app_name_snake>/wire.gleam` with one record; its header gives the typebridge command and conventions.
 - `templates/wire_test.gleam` — fails while `wire_json.gleam` or `src/lib/wire.ts` is stale.
