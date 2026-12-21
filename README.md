@@ -50,4 +50,4 @@ Rectangle's plist is imported with `defaults import` instead of linked, since ma
 
 ## CI
 
-`.github/workflows/ci.yml` runs shellcheck and `zsh -n` on the shell files, then runs `./install` in an empty `$HOME` on Ubuntu and macOS and fails if an interactive zsh prints anything on stderr.
+`.github/workflows/ci.yml` runs shellcheck and `zsh -n` on the shell files.
