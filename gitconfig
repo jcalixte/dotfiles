@@ -41,6 +41,8 @@
 [push]
 	default = current
 	followTags = false
+[submodule]
+	recurse = true
 [pull]
 	default = current
 	rebase = true
