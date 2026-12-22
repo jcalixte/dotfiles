@@ -8,6 +8,8 @@ Source: [tropes.fyi](https://tropes.fyi) by [ossama.is](https://ossama.is)
 
 When writing or editing prose, avoid the patterns below. Any one of them used once may be fine. The problem is when several appear together or one is used repeatedly. Write like a human: varied, imperfect, specific.
 
+Start with how sentences are built, then look at words and punctuation. A dash or a stray ", and" is usually the trace of a sentence whose clauses were never given a relation, so fix the construction ("Unnamed Clause Joins") and most punctuation tells disappear with it.
+
 ---
 
 ## Word Choice
@@ -51,6 +53,30 @@ Replacing simple "is" or "are" with pompous alternatives like "serves as", "stan
 ---
 
 ## Sentence Structure
+
+### Unnamed Clause Joins
+
+Check this first, sentence by sentence. Most punctuation tells (dashes, middle dots, stray colons) are symptoms of it.
+
+AI strings two complete clauses together without deciding how they relate, then papers over the seam with ", and", a dash, a semicolon or a colon. "And" means "one more thing of the same kind". Used between clauses whose real relation is a contrast, a cause or a condition, it hides the logic the reader needs, so they have to reconstruct it. The model does this because each clause is generated as its own thought and "and" is the cheapest way to keep going.
+
+Test: for every ", and" (or dash, or semicolon) between two full clauses, ask what the second clause is to the first. Then write that relation:
+
+- A contrast gets "but" or "while".
+- A consequence gets "so"; a reason gets "because".
+- A condition gets "if" or "when", or an imperative: "Put it first and the compiler warns you."
+- An explanation of the first clause gets a colon.
+- A new point gets its own sentence.
+- An aside the reader can skip goes in parentheses, or out of the sentence.
+
+Keep ", and" for real pairs: items of a list, two parallel facts or two parallel instructions ("Use `fold` for everyday code, and write the recursion by hand when the traversal is unusual").
+
+**Avoid patterns like:**
+- "A loop only ends because something changes on each turn, and in Gleam nothing does." (contrast: "but Gleam values never change")
+- "A `String` is UTF-8, and indexing it by byte would cut a character in half." (cause: "so indexing it by byte…")
+- "The general case has to come last, and the compiler warns you when an arm can never be reached." (condition: "Put it first and the compiler warns you…")
+- "Here is the whole thing, and it reads top-down." (new sentence: "Here is the whole thing. Read it top-down.")
+- "The fix was simple — restart the worker" (explanation: "The fix was to restart the worker.")
 
 ### Negative Parallelism
 
@@ -260,13 +286,10 @@ AI clusters invented compound labels that sound analytical without being grounde
 
 ### Dashes and Middle Dots
 
-Punctuation is a consequence of sentence structure. A sentence built as two clauses bolted together needs something at the bolt, and the dash is what fills it. The em dash (—), the en dash (–), the double hyphen (--), the spaced hyphen ( - ) and the middle dot (·) all mark a join where the writer never decided how the two pieces relate. Readers now take that as a sign of AI writing. Swapping the glyph for a comma, a pipe or a colon keeps the same bolted structure, so the tell stays.
+These glyphs are the visible symptom of an unnamed clause join (see "Unnamed Clause Joins" under Sentence Structure). The em dash (—), the en dash (–), the double hyphen (--), the spaced hyphen ( - ) and the middle dot (·) all mark a join where the writer never decided how the two pieces relate. Readers now take them as a sign of AI writing. Swapping the glyph for a comma, a pipe, a colon or ", and" keeps the same structure, so the tell stays. Fix the join with the test in that section, and the punctuation follows.
 
-Fix the structure and the punctuation follows. Decide what the joined pieces mean to each other, then build the sentence around that:
+Lines of separated facts, mostly in UI text, need their own treatment:
 
-- An aside the reader can skip goes in parentheses, or out of the sentence.
-- A cause or explanation gets its word: "because", "so", or a colon that the next clause actually explains.
-- A contrast gets "but". A new point gets its own sentence.
 - Facts strung on a line with dots usually don't belong together. Ask what each one tells the reader. Drop the one they already get elsewhere, and say the one that matters in words: "0 feeds · this browser" really means "Saved in this browser".
 - Facts of different kinds get grouped by kind. "Feed · 2 days ago · 45 min" is a source plus a when-and-how-long phrase, so show the feed name on its own and "2 days ago, 45 min" beside it. In a UI, layout (a gap, a new line) separates better than any glyph.
 
