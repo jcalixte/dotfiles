@@ -108,9 +108,25 @@ curl -fsS https://store.apoena.dev/fdroid/repo/index-v2.json \
   | jq -c --arg id "$APP_ID" '.packages[$id].versions | to_entries | map(.value.manifest.versionName)'
 ```
 
-Done when it prints `["X.Y.Z"]`: the Store build keeps only the pinned APK of each App, so the old version goes away.
+Done when it prints `["X.Y.Z"]` and the APK downloads: the Store build keeps only the pinned APK of each App, so the old version goes away.
 
-If the new version isn't there, first check the pin: `curl -fsS https://git.apoena.dev/julien/store/raw/branch/main/apps.yaml | grep -A3 "id: $APP_ID"`. No `version: vX.Y.Z` there means the pin step did not write it: read its log. If it says the App is pinned higher, the Store is right as it is. Otherwise add the line by hand in `~/projects/store` (`git pull --rebase` first), commit `chore(apps): pin $APP_ID vX.Y.Z` and push. With the pin in place, find the Store's latest Coolify deployment (Store app UUID `urzae6uwh0lzk352gqvuug6n`):
+```bash
+APK=$(curl -fsS https://store.apoena.dev/fdroid/repo/index-v2.json \
+  | jq -r --arg id "$APP_ID" '.packages[$id].versions[].file.name')
+curl -fsSL -o /dev/null -w '%{http_code} %{num_redirects} %{url_effective}\n' "https://store.apoena.dev/fdroid/repo$APK"
+```
+
+It must end in `200`. Since the Store's ADR 0009, the APK path answers with one redirect to `git.apoena.dev/<owner>/<repo>/releases/download/vX.Y.Z/…`; before it, `0` redirects and a `store.apoena.dev` URL. A 404 after a redirect means the Gitea release the Store serves is gone: stop and tell the user, since phones cannot install the App.
+
+If the new version isn't there, check whether the Store fell back first. Since the Store's ADR 0008, a pinned Release that fails to download or validate no longer fails the build: the Store keeps serving the previous version and lists the App in `store.json` (a missing `stale` field means nothing is stale):
+
+```bash
+curl -fsS https://store.apoena.dev/fdroid/store.json | jq -c --arg id "$APP_ID" '(.stale // [])[] | select(.id == $id)'
+```
+
+If it prints the App, show its `reason` and stop: the Release itself is broken (wrong APK name, package id or versionName, or a bad signature), and a rebuild does not help. Fix forward with a new Release. Skip Step 7, so the release the Store still serves is kept.
+
+If it prints nothing, check the pin: `curl -fsS https://git.apoena.dev/julien/store/raw/branch/main/apps.yaml | grep -A3 "id: $APP_ID"`. No `version: vX.Y.Z` there means the pin step did not write it: read its log. If it says the App is pinned higher, the Store is right as it is. Otherwise add the line by hand in `~/projects/store` (`git pull --rebase` first), commit `chore(apps): pin $APP_ID vX.Y.Z` and push. With the pin in place, find the Store's latest Coolify deployment (Store app UUID `urzae6uwh0lzk352gqvuug6n`):
 
 ```bash
 API=https://platform.apoena.dev/api/v1; AUTH="Authorization: Bearer $COOLIFY_API_TOKEN"
@@ -125,20 +141,22 @@ curl -fsS -H "$AUTH" "$API/deployments/applications/urzae6uwh0lzk352gqvuug6n?tak
 
 ## Step 7 — Keep the last five releases, check the disk
 
-Only after the Store index lists the new version.
+Only after the Store index lists the new version and the App is not stale (Step 6).
 
-1. Keep this App's five newest releases that have an APK (the new tag is one of them) and delete the others. A release with no APK (a failed run) goes too. Keep every git tag: `DELETE /releases/{id}` removes the release and its APK, not the tag.
+1. Keep this App's five newest releases that have an APK (the new tag is one of them) and delete the others. A release with no APK (a failed run) goes too. Never delete the release the Store serves: phones download its APK from Gitea (ADR 0009), and a Store rebuild needs it. Keep every git tag: `DELETE /releases/{id}` removes the release and its APK, not the tag.
 
    ```bash
+   SERVED=v$(curl -fsS https://store.apoena.dev/fdroid/repo/index-v2.json \
+     | jq -r --arg id "$APP_ID" '.packages[$id].versions[].manifest.versionName')
    curl -fsS -H "$H" "$G/repos/$OWNER/$REPO/releases?limit=50" \
-     | jq -r '(map(select(any(.assets[]; .name | endswith(".apk")))) | sort_by(.created_at) | reverse | .[:5] | map(.id)) as $keep
-         | .[] | select(.id as $i | $keep | index($i) | not) | "\(.id) \(.tag_name)"'
+     | jq -r --arg served "$SERVED" '(map(select(any(.assets[]; .name | endswith(".apk")))) | sort_by(.created_at) | reverse | .[:5] | map(.id)) as $keep
+         | .[] | select(.tag_name != $served) | select(.id as $i | $keep | index($i) | not) | "\(.id) \(.tag_name)"'
    # for each id: curl -fsS -X DELETE -H "$H" "$G/repos/$OWNER/$REPO/releases/<id>"   (204 = deleted)
    ```
 
    Then list the releases again: at most five remain, each with its APK, and `vX.Y.Z` is the newest.
 
-2. Check the server disk (read-only). Don't run a cleanup here: Coolify runs a forced Docker cleanup every night at midnight, a Store image holds one APK per App, and a cleanup removes unused images of every app on the server. The last cleanup run on the server (UUID `adnwww057yrh5a1b1nfo5o26`) gives the disk usage; the API returns a bare array:
+2. Check the server disk (read-only). Don't run a cleanup here: Coolify runs a forced Docker cleanup every night at midnight, and a cleanup removes the unused images and the build cache of every app on the server, so each app's next deploy builds without cache. The last cleanup run on the server (UUID `adnwww057yrh5a1b1nfo5o26`) gives the disk usage; the API returns a bare array:
 
    ```bash
    curl -fsS -H "$AUTH" "$API/servers/adnwww057yrh5a1b1nfo5o26/docker-cleanup/executions" \
@@ -149,6 +167,6 @@ Only after the Store index lists the new version.
 
 ## Step 8 — Report
 
-One short summary: version and why (the bump rule that applied), release URL, APK name, whether the Store index lists it, how many old releases were deleted, and the disk usage from the last cleanup run (with a warning at 90% or more). Mention that Neo Store picks it up on its next repo sync (pull to refresh).
+One short summary: version and why (the bump rule that applied), release URL, APK name, whether the Store index lists it and the APK downloads (or, if the App is stale, the reason from `store.json`), how many old releases were deleted, and the disk usage from the last cleanup run (with a warning at 90% or more). Mention that Neo Store picks it up on its next repo sync (pull to refresh).
 
 </what-to-do>
