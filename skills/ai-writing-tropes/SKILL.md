@@ -69,7 +69,7 @@ Test: for every ", and" (or dash, or semicolon) between two full clauses, ask wh
 - A new point gets its own sentence.
 - An aside the reader can skip goes in parentheses, or out of the sentence.
 
-Keep ", and" for real pairs: items of a list, two parallel facts or two parallel instructions ("Use `fold` for everyday code, and write the recursion by hand when the traversal is unusual").
+Keep ", and" for real pairs: items of a list, two parallel facts or two parallel instructions ("Use `fold` for everyday code, and write the recursion by hand when the traversal is unusual"). A join that passes as a pair can still hide another tell in one of its halves, most often a sufficiency claim (see "And Nothing Else."), so read each half on its own too.
 
 **Avoid patterns like:**
 - "A loop only ends because something changes on each turn, and in Gleam nothing does." (contrast: "but Gleam values never change")
@@ -112,6 +112,8 @@ Test: say what the thing does or is, in a positive sentence. Keep a negation onl
 
 The finality tag: a sentence that has already made its claim, then closes on a short phrase insisting the claim is complete. The tag adds a drumbeat and no information. Family: "and nothing else", "and nothing more", "nothing more, nothing less", "no more, no less", "and that's it", "that's all", "and only that", "full stop", "period", "end of story". It also shows up as its own fragment after the sentence ("Nothing else.", "That's it.").
 
+The sufficiency variant claims the thing is enough: "is all X needs", "is all it takes", "all you need is", "the only part left", "the rest is details". It hides in short summary lines (blurbs, takeaways, reminders) and in the second half of an ", and" pair, where the pair looks legitimate and the claim gets skipped. It is usually false as well, since whatever the lesson also relied on is left out. Search for these wordings, not only the stock tags, and read every summary line on its own.
+
 Test: delete the tag. If the sentence says the same thing, the tag was decoration. When exclusivity is the actual point, put "only" inside the sentence and name what is excluded, so the reader learns something: "`<>` only joins Strings; an Int has to go through `int.to_string` first."
 
 **Avoid patterns like:**
@@ -120,6 +122,7 @@ Test: delete the tag. If the sentence says the same thing, the tag was decoratio
 - "Read the two signatures and nothing else."
 - "It does one thing. That's it."
 - "The function returns a Result, full stop."
+- "A recursive type describes a tree, and one function per precedence level is all a parser needs." (two claims, plus a sufficiency tag: "A recursive type describes a tree. The parser mirrors the precedence levels: one function per level, each calling the one below.")
 
 ### "The X? A Y."
 
