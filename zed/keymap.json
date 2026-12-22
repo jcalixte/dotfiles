@@ -57,5 +57,11 @@
     "unbind": {
       "cmd-b": "workspace::ToggleLeftDock"
     }
+  },
+  {
+    // Keep Zed running: a cold start with `zed .` also restores the last session
+    "bindings": {
+      "cmd-q": "workspace::CloseWindow"
+    }
   }
 ]
