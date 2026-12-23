@@ -37,7 +37,7 @@ Replace `src/<app_name_snake>.gleam` with a minimal wisp app exposing `GET /api/
 
 Copy `templates/Dockerfile.gleam` to `backend/Dockerfile`, substituting `<app_name_snake>`, and write `backend/.dockerignore` holding `build` and `data`. The Dockerfile compiles incrementally, so a local `build/` copied in would be reused as is.
 
-**VM profile.** The template's `ERL_FLAGS` line is the `idle` profile. For `busy`, replace that line and its comment with the `busy` ones below. Both keep one dirty CPU thread, one async thread, no busy waiting and the minimal allocator profile; they differ in schedulers and dirty IO threads.
+**VM profile.** The template's `ERL_FLAGS` line is the `idle` profile. For `busy`, replace that line and its comment with the `busy` ones below. Both keep one dirty CPU thread, one async thread, no busy waiting and the minimal allocator profile. They differ only in schedulers and dirty IO threads.
 
 | Profile | Schedulers | Dirty IO | VM threads | Pick it when | Cost |
 |---|---|---|---|---|---|
