@@ -44,30 +44,7 @@ Run these checks. If any fail, print the missing tool + remediation and STOP.
 
 Run this **only** when the domain is not under `apoena.dev` (a separate apex bought via marque). `*.apoena.dev` is covered by a wildcard — skip. Do it here, not at deploy, so DNS propagates while you scaffold.
 
-marque is atproto-native: a domain's DNS lives as an `at.marque.dns` record in the apoena PDS (`https://eurosky.social`, repo `did:plc:4m3kouplb7s7xozjd3whinvl` = `apoena.dev`), and marque's nameservers (`stratus`/`cirrus.ns.marque.network`) serve it directly — a `putRecord` **is** live DNS. `$MARQUE_APP_PASSWORD` is exported from `~/.dotfiles/zsh/private.zsh` (source it if not loaded; never prompt inline).
-
-```bash
-DID=did:plc:4m3kouplb7s7xozjd3whinvl; PDS=https://eurosky.social; DOMAIN=<domain>
-# 1) Domain must already be registered in marque (paid flow — the skill can't buy it). Grab its cid for the subject link.
-DOMAIN_CID=$(curl -fsSL "$PDS/xrpc/com.atproto.repo.getRecord?repo=$DID&collection=at.marque.domain&rkey=$DOMAIN" | jq -r '.cid // empty')
-[ -z "$DOMAIN_CID" ] && { echo "STOP: $DOMAIN not registered in marque — ask the user to buy it first"; exit 1; }
-# 2) Point @/* (A) and www (CNAME→apex) at the Coolify host. Derive the IP — never hardcode it.
-IP=$(dig +short platform.apoena.dev | head -1)
-JWT=$(curl -sS -X POST "$PDS/xrpc/com.atproto.server.createSession" -H "Content-Type: application/json" \
-  -d "$(jq -n --arg id "$DID" --arg pw "$MARQUE_APP_PASSWORD" '{identifier:$id,password:$pw}')" | jq -r '.accessJwt // empty')
-REC=$(jq -n --arg d "$DOMAIN" --arg cid "$DOMAIN_CID" --arg did "$DID" --arg ip "$IP" --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{
-  "$type":"at.marque.dns", domain:$d,
-  records:[{ttl:3600,name:"@",value:$ip,recordType:"A"},
-           {ttl:3600,name:"*",value:$ip,recordType:"A"},
-           {ttl:3600,name:"www",value:$d,recordType:"CNAME"}],
-  subject:{uri:("at://"+$did+"/at.marque.domain/"+$d), cid:$cid}, createdAt:$now}')
-curl -fsSL -X POST "$PDS/xrpc/com.atproto.repo.putRecord" -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
-  -d "$(jq -n --arg did "$DID" --arg d "$DOMAIN" --argjson rec "$REC" '{repo:$did,collection:"at.marque.dns",rkey:$d,record:$rec,validate:false}')" | jq '{uri,error}'
-# 3) Verify it's live on marque's NS (both should return the IP):
-dig +short @stratus.ns.marque.network "$DOMAIN"; dig +short @stratus.ns.marque.network "www.$DOMAIN"
-```
-
-**`www` CNAME must target the apex hostname, never an IP** (a CNAME→IP is malformed). `putRecord` replaces on re-run, so it's idempotent. Then continue — in Step 8 the Coolify domain is `https://<domain>` and Let's Encrypt issues once DNS resolves.
+Run the **marque-dns** skill: it points `@`/`*` (A) and `www` (CNAME→apex) at `platform.apoena.dev` through the marque MCP (`mcp__marque__*` tools) and checks every marque nameserver. The domain must already be registered in marque; the skill can't buy it. Then continue — in Step 8 the Coolify domains are `https://<domain>,https://www.<domain>` and Let's Encrypt issues once DNS resolves.
 
 ## Step 3 — Scaffold the frontend
 
@@ -322,7 +299,7 @@ The bootstrap is done and the first screen is deployed; now build the rest of th
 Whatever the domain, it must resolve to the Coolify host before Step 8 or Coolify's Let's Encrypt step fails.
 
 - **`*.apoena.dev` subdomains** are covered by a wildcard — nothing to do. Sanity-check with `dig +short <subdomain>.apoena.dev` against `dig +short platform.apoena.dev` before deploying.
-- **Custom marque domains** (separate apex, e.g. `typoena.app`) are provisioned by **Step 2b** — a `putRecord` of an `at.marque.dns` record into the apoena PDS, which marque's nameservers serve directly. Point `@`/`*` (A) and `www` (CNAME→apex) at `dig +short platform.apoena.dev`. The domain must already be registered in marque (`at.marque.domain/<domain>` record exists); the skill can't buy it. Auth uses `$MARQUE_APP_PASSWORD` from `~/.dotfiles/zsh/private.zsh`.
+- **Custom marque domains** (separate apex, e.g. `typoena.app`) are provisioned by **Step 2b**, which runs the marque-dns skill (marque MCP). The domain must already be registered in marque; the skill can't buy it.
 
 ## When the user wants a different stack
 
