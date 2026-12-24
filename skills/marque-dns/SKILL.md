@@ -1,6 +1,6 @@
 ---
 name: marque-dns
-description: Use when a custom apex domain bought via marque needs DNS pointed at a host, or when a record (TXT, MX, CNAME…) must be added to a marque zone — lists then changes the zone with the marque MCP tools `list_dns_records` and `change_dns_records`; marque's nameservers serve it, so the change is live DNS within about a minute. Skip for `*.apoena.dev` subdomains (wildcard already covers them).
+description: Use when a custom apex domain bought via marque needs DNS pointed at a host, or when a record (TXT, MX, CNAME…) must be added to a marque zone. It lists then changes the zone with the marque MCP tools `list_dns_records` and `change_dns_records`; marque's nameservers serve it, so the change is live DNS within about a minute. Skip for `*.apoena.dev` subdomains (wildcard already covers them).
 ---
 
 <what-to-do>
@@ -43,7 +43,7 @@ Note: public `at.marque.dns` records written with `com.atproto.repo.putRecord` a
 
    Where `dig` exists: `dig +short "$DOMAIN" @cirrus.mqdns.at` (repeat for `www.$DOMAIN` and each nameserver).
 
-**`www` must be a CNAME to the apex**: not to the wildcard, and never to an IP (a CNAME to an IP is malformed).
+**`www` is a CNAME to the apex domain.** A CNAME can only name a host, so it cannot hold an IP, and pointing it at the wildcard gives it nothing to follow.
 
 **Tell the caller the `www` record exists.** The Coolify app must register `https://<domain>,https://www.<domain>`. Registering only the apex leaves `www.<domain>` on a certless endpoint: Let's Encrypt never issues for `www` and TLS fails.
 
@@ -53,8 +53,8 @@ Note: public `at.marque.dns` records written with `com.atproto.repo.putRecord` a
 
 Whatever the domain, it must resolve to the target host before a Coolify app is created, or Coolify's Let's Encrypt step fails.
 
-- **`*.apoena.dev` subdomains** are covered by the wildcard; nothing to do here. Before deploying, check that `<subdomain>.apoena.dev` resolves to the same IP as `platform.apoena.dev`.
-- **Custom marque domains** (separate apex, e.g. `typoena.app`) are what this skill provisions. `mcp__marque__list_domains` lists every domain the account owns.
+- `*.apoena.dev` subdomains are covered by the wildcard, so this skill does nothing for them. Before deploying, check that `<subdomain>.apoena.dev` resolves to the same IP as `platform.apoena.dev`.
+- Custom marque domains (a separate apex, e.g. `typoena.app`) are what this skill provisions. `mcp__marque__list_domains` lists every domain the account owns.
 
 ## Adding one record to an existing zone (TXT, MX, …)
 
@@ -66,8 +66,8 @@ For an atproto handle on a marque domain, prefer `mcp__marque__configure_atproto
 
 The `*` record answers for every name that has no record of its own, so typos resolve too, and Let's Encrypt HTTP-01 works for any new subdomain. It stops answering as soon as the name exists explicitly (RFC 4592):
 
-- **Explicit record on the name.** A TXT or MX on `<sub>.<domain>` makes that name exist; the wildcard no longer answers other types for it, so `<sub>.<domain>` loses its A record.
-- **Record below the name.** A record under `<x>.<sub>.<domain>` (e.g. `_lexicon.lena.apoena.dev`) makes `<sub>` an existing empty name, with the same effect.
+- A TXT or MX on `<sub>.<domain>` makes that name exist; the wildcard no longer answers other types for it, so `<sub>.<domain>` loses its A record.
+- A record under `<x>.<sub>.<domain>` (e.g. `_lexicon.lena.apoena.dev`) makes `<sub>` an existing empty name, with the same effect.
 
 Either way, the app on `<sub>.<domain>` goes offline. Before such a write, check whether `<sub>.<domain>` resolves only through the wildcard; if so, add an explicit `<sub>` A record (IP of `platform.apoena.dev`) in the same `change_dns_records` call, as `apoena.dev` does for `lena`. After the write, check both names on every marque nameserver.
 
