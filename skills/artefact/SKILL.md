@@ -32,8 +32,8 @@ If the user asks for an Artefact that looks unnecessary (the change is small eno
 
 The contract is in [SCHEMA.md](SCHEMA.md). Full worked examples, valid against the live API:
 
-- Plan: https://git.apoena.dev/julien/artefacts/raw/branch/main/examples/plan.json
-- Research: https://git.apoena.dev/julien/artefacts/raw/branch/main/examples/research.json
+- Plan: https://git.apoena.dev/api/v1/repos/julien/artefacts/raw/examples/plan.json
+- Research: https://git.apoena.dev/api/v1/repos/julien/artefacts/raw/examples/research.json
 
 Write it to `/tmp/artefact-<slug>.json`.
 
@@ -101,7 +101,7 @@ Handoff: In the repository <repo>:
 
 ## Language
 
-Use these terms verbatim (glossary: https://git.apoena.dev/julien/artefacts/src/branch/main/CONTEXT.md): Artefact, Kind, Plan, Research, Project, Key, Slug, Revision, Basis, Goal, Decision, Step, Size, Check, Risk, Area, Question, Finding, Source, Datum, Option, Criterion, Gap, Recommendation, Agent projection, Progress.
+Use these terms verbatim (glossary: https://git.apoena.dev/api/v1/repos/julien/artefacts/raw/CONTEXT.md): Artefact, Kind, Plan, Research, Project, Key, Slug, Revision, Basis, Goal, Decision, Step, Size, Check, Risk, Area, Question, Finding, Source, Datum, Option, Criterion, Gap, Recommendation, Agent projection, Progress.
 
 ## Implementing a Plan (for the agent that receives the handoff)
 

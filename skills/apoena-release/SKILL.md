@@ -126,7 +126,7 @@ curl -fsS https://store.apoena.dev/fdroid/store.json | jq -c --arg id "$APP_ID" 
 
 If it prints the App, show its `reason` and stop: the Release itself is broken (wrong APK name, package id or versionName, or a bad signature), and a rebuild does not help. Fix forward with a new Release. Skip Step 7, so the release the Store still serves is kept.
 
-If it prints nothing, check the pin: `curl -fsS https://git.apoena.dev/julien/store/raw/branch/main/apps.yaml | grep -A3 "id: $APP_ID"`. No `version: vX.Y.Z` there means the pin step did not write it: read its log. If it says the App is pinned higher, the Store is right as it is. Otherwise add the line by hand in `~/projects/store` (`git pull --rebase` first), commit `chore(apps): pin $APP_ID vX.Y.Z` and push. With the pin in place, find the Store's latest Coolify deployment (Store app UUID `urzae6uwh0lzk352gqvuug6n`):
+If it prints nothing, check the pin: `curl -fsS https://git.apoena.dev/api/v1/repos/julien/store/raw/apps.yaml | grep -A3 "id: $APP_ID"`. No `version: vX.Y.Z` there means the pin step did not write it: read its log. If it says the App is pinned higher, the Store is right as it is. Otherwise add the line by hand in `~/projects/store` (`git pull --rebase` first), commit `chore(apps): pin $APP_ID vX.Y.Z` and push. With the pin in place, find the Store's latest Coolify deployment (Store app UUID `urzae6uwh0lzk352gqvuug6n`):
 
 ```bash
 API=https://platform.apoena.dev/api/v1; AUTH="Authorization: Bearer $COOLIFY_API_TOKEN"
