@@ -19,6 +19,9 @@ type Plan = {
                 basis?: BasisId[]; cites?: string[] }[]   // cites: "<research key>#<node id>"
   areas?: { id; path: string; note?: string }[]
   steps: { id; title; size: "S" | "M" | "L"; do?: string;
+           subagent?: string;   // proposed subagent type, as the Agent tool names it: "general-purpose", "caveman:cavecrew-builder"
+           model?: string;      // proposed model: "haiku" | "sonnet" | "opus" | …
+           skills?: string[];   // proposed skills, named without the slash: ["superpowers:test-driven-development"]
            after?: StepId[]; implements?: DecisionId[]; touches?: AreaId[]; basis?: BasisId[] }[]
   checks: { id; title; run?: string; expect: string; verifies: StepId[] }[]
   risks?: { id; title; likelihood: 1 | 2 | 3; impact: 1 | 2 | 3; mitigatedBy?: (StepId | CheckId)[] }[]
@@ -43,7 +46,8 @@ type Research = {
 - Unknown ids, links to the wrong node type, duplicate ids, out-of-range ratings.
 - A Plan without `repo`; a `repo` that is not `http(s)://host/owner/name`; a Basis `url` that is not http(s); a Basis `ref` that is not `path@commit`.
 - A field the contract does not list (a misspelt `after` is an error, not an ignored field). `project` is no longer a field: the Project is derived from `repo`.
-- Empty `text`, `why`, Step `title`, Check `expect` or Finding `claim`.
+- Empty `text`, `why`, Step `title`, `subagent`, `model` or skill, Check `expect` or Finding `claim`.
+- A skill named with its leading `/` (`"/product-design"`): write `"product-design"`.
 
 ## Warnings (published, shown on the Story)
 
