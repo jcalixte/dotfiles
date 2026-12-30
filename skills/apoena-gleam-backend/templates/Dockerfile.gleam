@@ -1,7 +1,7 @@
 # The runtime OTP must match the builder's. The ghcr gleam image is erlang:<OTP>-alpine plus
 # /bin/gleam and lags OTP patch releases, so both stages use erlang:29.2.0-alpine and the
 # builder copies gleam in.
-FROM ghcr.io/gleam-lang/gleam:v1.19.2-erlang-alpine AS gleam-bin
+FROM ghcr.io/gleam-lang/gleam:v1.20.0-erlang-alpine AS gleam-bin
 
 FROM erlang:29.2.0-alpine AS build
 COPY --from=gleam-bin /bin/gleam /bin/gleam
