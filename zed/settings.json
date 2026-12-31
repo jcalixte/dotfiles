@@ -27,6 +27,7 @@
   },
   "use_system_path_prompts": false,
   "use_system_prompts": false,
+  "restore_on_startup": "empty_tab",
   "cli_default_open_behavior": "existing_window",
   "collaboration_panel": {
     "dock": "left",
