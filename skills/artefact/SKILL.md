@@ -97,9 +97,9 @@ Handoff: In the repository <repo>:
          curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" "$ARTEFACTS_URL/api/artefacts/<key>?view=agent"
          and report Progress as its last section says. Run each Step as its
          assign: line says (subagent, model, skills). If you run one differently,
-         put `ran as: <you|subagent> · <model> · <skills> — <reason>` in its
-         Progress output, even on done. Steps sharing an Area stay in one agent,
-         in sequence. Your final report lists every deviation.
+         report it with `ranAs` in its Progress, even on done. Steps sharing an
+         Area stay in one agent, in sequence. Your final report lists every
+         deviation.
 ```
 
 `<url>` is the `url` the publish returned. For a Research, the handoff line says "Read the Research …" instead, and the `Repo:` line and "In the repository" prefix appear only if it has a `repo`.
@@ -114,6 +114,6 @@ Use these terms verbatim (glossary: https://git.apoena.dev/api/v1/repos/julien/a
 
 ## Implementing a Plan (for the agent that receives the handoff)
 
-Read the Agent projection, not the JSON: it lists Steps by layer with links inline. A Step's `assign:` line is its proposed Assignment: dispatch it with the Agent tool using that `subagent_type` and `model`, and start the subagent's prompt by telling it to invoke those skills before working. With skills but no subagent, do the Step yourself and invoke the skills. You may override an Assignment for a reason (the agent type or skill is not available here, or the Step turned out smaller or harder), but an override you don't report is a silent deviation: put `ran as: <you|subagent> · <model> · <skills> — <reason>` in that Step's Progress `output`, also on `done`, and list every deviation in your final report without waiting to be asked. Steps in a layer marked `parallel` may go to parallel subagents (superpowers:dispatching-parallel-agents). Steps sharing an Area stay in one agent, in sequence, even in a `parallel` layer: concurrent edits to one file clash, and pre-writing the shared part to dodge that is still a deviation to report. A subagent reports its own Step's Progress. Report each Step as `doing` when you start and `done` or `blocked` when you finish, and each Check as `pass` or `fail`, using the `curl` line in its PROGRESS section. Julien watches Progress live on the Story.
+Read the Agent projection, not the JSON: it lists Steps by layer with links inline. A Step's `assign:` line is its proposed Assignment: dispatch it with the Agent tool using that `subagent_type` and `model`, and start the subagent's prompt by telling it to invoke those skills before working. With skills but no subagent, do the Step yourself and invoke the skills. You may override an Assignment for a reason (the agent type or skill is not available here, or the Step turned out smaller or harder), but an override you don't report is a silent deviation: add `"ranAs": {"subagent"?, "model"?, "skills"?, "reason"}` to that Step's Progress report (leave `subagent` out when you did it yourself), also on `done`, and list every deviation in your final report without waiting to be asked. Steps in a layer marked `parallel` may go to parallel subagents (superpowers:dispatching-parallel-agents). Steps sharing an Area stay in one agent, in sequence, even in a `parallel` layer: concurrent edits to one file clash, and pre-writing the shared part to dodge that is still a deviation to report. A subagent reports its own Step's Progress. Report each Step as `doing` when you start and `done` or `blocked` when you finish, and each Check as `pass` or `fail`, using the `curl` line in its PROGRESS section. Julien watches Progress live on the Story.
 
 </supporting-info>
