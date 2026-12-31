@@ -2,3 +2,5 @@ zsh/private.zsh
 .DS_Store
 skills/synced/
 skills/.trash/
+skills/paseo/
+skills/paseo-*/
