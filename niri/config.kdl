@@ -1,3 +1,5 @@
+include optional=true "./starkit.kdl"
+
 // Shell integration (don't modify these)
 include "./shell/config.kdl"
 
