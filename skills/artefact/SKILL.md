@@ -43,9 +43,9 @@ The API rejects structural gaps (every Step verified by a Check, every Decision 
 
 - **Goal** states the outcome and why it matters, in one or two sentences each.
 - **Decisions** are only choices made for *this* work, each with the real alternatives it rejected and why. A choice an ADR already made is a Basis on the Step, not a Decision.
-- **Steps** are sized S/M/L and executable by a capable agent without asking you anything. Add `do` only where the title isn't enough. Keep each Step one reviewable change.
+- **Steps** are sized S/M/L and executable by a capable agent without asking you anything. Add `do` only where the title isn't enough. Keep each Step one reviewable change. Steps that touch the same Area are chained with `after`, because two agents editing one file at once clash; the API would otherwise put them in one `parallel` layer.
 - **Checks** are commands wherever possible (`run`), with an observable `expect`.
-- **Every Step proposes an Assignment**: the `subagent`, `model` and `skills` that fit it, so the implementing agent can dispatch it without re-deciding. It is a proposal: the implementer may override it. Leave a field out rather than guess.
+- **Every Step proposes an Assignment**: the `subagent`, `model` and `skills` that fit it, so the implementing agent can dispatch it without re-deciding. The implementer may override it but must report the override and its reason. Leave a field out rather than guess, and leave `subagent` out where briefing a subagent would cost more than the Step.
   - `subagent`: an agent type the Agent tool offers in your session, named exactly (`general-purpose`, `Explore`, `caveman:cavecrew-builder` for a bounded 1–2 file edit). Leave it out for a Step the implementing agent should do itself: small, or needing the context of the Step before it.
   - `model`: `haiku` for mechanical work (renames, the quality pass, a narrow edit with a clear spec), `sonnet` for ordinary implementation, `opus` for Steps that need design judgement or hard reasoning (a new model, a tricky migration, a concurrency fix). Size is not the criterion: an L rename is still `haiku`.
   - `skills`: names from your skill listing, without the slash. `superpowers:test-driven-development` on Steps that add behaviour with tests; `superpowers:systematic-debugging` on a Step that fixes a bug whose cause is not known yet; the project's domain skills (`apoena-gleam-backend`, `web-dev`, …) where they apply.
@@ -95,7 +95,11 @@ Repo:    <repo>
 Handoff: In the repository <repo>:
          Implement the Plan `<slug>` (Key <key>) revision <n>. Read it with
          curl -sS -H "Authorization: Bearer $ARTEFACTS_TOKEN" "$ARTEFACTS_URL/api/artefacts/<key>?view=agent"
-         and report Progress as its last section says.
+         and report Progress as its last section says. Run each Step as its
+         assign: line says (subagent, model, skills). If you run one differently,
+         put `ran as: <you|subagent> · <model> · <skills> — <reason>` in its
+         Progress output, even on done. Steps sharing an Area stay in one agent,
+         in sequence. Your final report lists every deviation.
 ```
 
 `<url>` is the `url` the publish returned. For a Research, the handoff line says "Read the Research …" instead, and the `Repo:` line and "In the repository" prefix appear only if it has a `repo`.
@@ -110,6 +114,6 @@ Use these terms verbatim (glossary: https://git.apoena.dev/api/v1/repos/julien/a
 
 ## Implementing a Plan (for the agent that receives the handoff)
 
-Read the Agent projection, not the JSON: it lists Steps by layer with links inline. A Step's `assign:` line is its proposed Assignment: dispatch it with the Agent tool using that `subagent_type` and `model`, and start the subagent's prompt by telling it to invoke those skills before working. With skills but no subagent, do the Step yourself and invoke the skills. Override an Assignment when you have a reason (the agent type or skill is not available here, or the Step turned out smaller or harder), and say so in the Step's Progress `output`. Steps in a layer marked `parallel` may go to parallel subagents (superpowers:dispatching-parallel-agents) when they are big enough to be worth it; small Steps are faster done yourself. Steps sharing an Area stay in one agent, in sequence. A subagent reports its own Step's Progress. Report each Step as `doing` when you start and `done` or `blocked` when you finish, and each Check as `pass` or `fail`, using the `curl` line in its PROGRESS section. Julien watches Progress live on the Story.
+Read the Agent projection, not the JSON: it lists Steps by layer with links inline. A Step's `assign:` line is its proposed Assignment: dispatch it with the Agent tool using that `subagent_type` and `model`, and start the subagent's prompt by telling it to invoke those skills before working. With skills but no subagent, do the Step yourself and invoke the skills. You may override an Assignment for a reason (the agent type or skill is not available here, or the Step turned out smaller or harder), but an override you don't report is a silent deviation: put `ran as: <you|subagent> · <model> · <skills> — <reason>` in that Step's Progress `output`, also on `done`, and list every deviation in your final report without waiting to be asked. Steps in a layer marked `parallel` may go to parallel subagents (superpowers:dispatching-parallel-agents). Steps sharing an Area stay in one agent, in sequence, even in a `parallel` layer: concurrent edits to one file clash, and pre-writing the shared part to dodge that is still a deviation to report. A subagent reports its own Step's Progress. Report each Step as `doing` when you start and `done` or `blocked` when you finish, and each Check as `pass` or `fail`, using the `curl` line in its PROGRESS section. Julien watches Progress live on the Story.
 
 </supporting-info>
