@@ -42,9 +42,15 @@ android {
     }
 
     buildTypes {
+        // Native code only for arm64 in the release (every phone of the last years); debug adds
+        // x86_64 so the same build runs on the emulator.
+        debug {
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
+            ndk { abiFilters += listOf("arm64-v8a") }
         }
     }
     compileOptions {
