@@ -53,6 +53,9 @@
     ~/.local/bin/balance:
       path: niri/balance
       if: '[ `uname` = Linux ]'
+    ~/.local/bin/resize:
+      path: niri/resize
+      if: '[ `uname` = Linux ]'
     ~/.local/bin/swap-screens:
       path: niri/swap-screens
       if: '[ `uname` = Linux ]'

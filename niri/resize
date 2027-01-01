@@ -1,0 +1,34 @@
+#!/usr/bin/env zsh
+# Cycles the focused column through 1/3, 1/2 and 2/3 of the width, and the other columns share
+# the rest. Alone, floating, or past 3 columns (the others would get too narrow), it only
+# switches niri's own preset.
+ws=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .id')
+windows=$(niri msg --json windows \
+  | jq -c --argjson ws "$ws" '[.[] | select(.workspace_id == $ws and (.is_floating | not))
+      | {id, is_focused, column: .layout.pos_in_scrolling_layout[0], width: .layout.tile_size[0]}]
+    | sort_by(.is_focused | not) | unique_by(.column)')
+
+columns=$(jq 'length' <<<"$windows")
+focused=$(jq '.[] | select(.is_focused) | .id' <<<"$windows")
+if [[ -z $focused ]] || (( columns < 2 || columns > 3 )); then
+  niri msg action switch-preset-column-width
+  exit
+fi
+
+share=$(jq '(.[] | select(.is_focused) | .width) * 100 / (map(.width) | add)' <<<"$windows")
+# The 2% margin absorbs gaps and rounding, so a column already at a preset moves to the next one.
+if (( share < 31.33 || share >= 64.66 )); then width=33.333
+elif (( share < 48 )); then width=50
+else width=66.667
+fi
+others=$(( (100.0 - width) / (columns - 1) ))
+
+for id in $(jq '.[] | select(.is_focused | not) | .id' <<<"$windows"); do
+  niri msg action set-window-width --id "$id" "${others}%"
+done
+niri msg action set-window-width --id "$focused" "${width}%"
+
+niri msg action focus-column-last
+niri msg action focus-column-first
+niri msg action focus-window --id "$focused"
+niri msg action center-visible-columns

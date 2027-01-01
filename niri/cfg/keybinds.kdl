@@ -111,7 +111,7 @@ binds {
     // ─── Layout Controls ───
     Mod+CTRL+M                          { maximize-column; }
     Mod+Shift+M                         { expand-column-to-available-width; }
-    Mod+CTRL+R                          { switch-preset-column-width; }
+    Mod+CTRL+R                          hotkey-overlay-title="Resize Column, Others Fill" { spawn-sh "$HOME/.local/bin/resize"; }
     Mod+Shift+R                         hotkey-overlay-title="Spread Windows Evenly" { spawn-sh "$HOME/.local/bin/balance"; }
     Mod+CTRL+C                          { center-column; }
     Mod+Shift+C                         { center-visible-columns; }
