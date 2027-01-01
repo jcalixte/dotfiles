@@ -70,7 +70,7 @@ The keys of the Work Louder pad, which niri binds to `isocast/take`, `isocast/st
 |---|---|---|---|---|
 | Row 1 | knob | Cover (Shift+F19) | free | knob |
 | Row 2 | Intro (F13) | Pomodoro (F14) | Pomodoro Camera (Shift+F14) | Outro (F15) |
-| Row 3 | Screen (F16) | Screen + Camera (F17) | Camera (F18) | Camera + Chat (F19) |
+| Row 3 | Screen (F16) | Screen + Camera (F17) | Camera + Chat (F18) | Camera (F19) |
 | Row 4 | pad lights | Studio Mode (Shift+F24) | Transition (F24) | pad layer |
 
 The scene keys go straight to their scene; in Studio Mode they only put it in the preview, and Transition puts it on air. Cover cuts to the blank Cover scene and mutes the mic; pressed again, it goes back to the scene before and unmutes. Leave it with Cover and not a scene key or Transition, which would keep the mic muted. Don't use isocast's own cover (`isocast cover`, or the button in the app): on niri, scenes with the screen then stay black until `isocast restart`. The Studio Mode key turns it on or off. Presses that would change the scene on air are ignored until the transition has finished, or when the scene is already on air.

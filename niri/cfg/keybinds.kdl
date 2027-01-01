@@ -138,11 +138,11 @@ binds {
     XF86Launch5                         repeat=false hotkey-overlay-title="Isocast: Pomodoro" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro"; }
     Shift+XF86Launch5                   repeat=false hotkey-overlay-title="Isocast: Pomodoro Camera" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro-camera"; }
     XF86Launch6                         repeat=false hotkey-overlay-title="Isocast: Outro" { spawn-sh "$HOME/.local/bin/isocast-take outro"; }
-    // Third row, F16 to F19: from the screen alone to the camera and chat
+    // Third row, F16 to F19: from the screen alone to the camera alone
     XF86Launch7                         repeat=false hotkey-overlay-title="Isocast: Screen" { spawn-sh "$HOME/.local/bin/isocast-take screen"; }
     XF86Launch8                         repeat=false hotkey-overlay-title="Isocast: Screen + Camera" { spawn-sh "$HOME/.local/bin/isocast-take screen-and-camera"; }
-    XF86Launch9                         repeat=false hotkey-overlay-title="Isocast: Camera" { spawn-sh "$HOME/.local/bin/isocast-take camera"; }
-    F19                                 repeat=false hotkey-overlay-title="Isocast: Camera + Chat" { spawn-sh "$HOME/.local/bin/isocast-take camera-and-chat"; }
+    XF86Launch9                         repeat=false hotkey-overlay-title="Isocast: Camera + Chat" { spawn-sh "$HOME/.local/bin/isocast-take camera-and-chat"; }
+    F19                                 repeat=false hotkey-overlay-title="Isocast: Camera" { spawn-sh "$HOME/.local/bin/isocast-take camera"; }
     // Last row, Shift+F24 and F24: the controls
     Shift+F24                           repeat=false hotkey-overlay-title="Isocast: Studio Mode" { spawn-sh "$HOME/.local/bin/isocast-studio"; }
     F24                                 repeat=false hotkey-overlay-title="Isocast: Transition" { spawn-sh "$HOME/.local/bin/isocast-take"; }
