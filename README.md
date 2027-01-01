@@ -32,7 +32,8 @@ chsh -s "$(command -v zsh)"
 | `claude/`, `skills/` | Claude Code settings, status line and skills, linked into `~/.claude` |
 | `zed/`, `ghostty/` | editor and terminal |
 | `niri/`, `vicinae/`, `kanata/`, `environment.d/` | Linux desktop: window manager, launcher, keyboard remapping |
-| `isocast/` | streaming: toucan stinger transition and a snapshot of the scenes (Linux) |
+| `isocast/` | streaming: toucan stinger transition, a snapshot of the scenes and the transition key's script (Linux) |
+| `udev/` | device access rules, copied by hand (Linux) |
 | `hammerspoon/`, `rectangle/` | macOS window management |
 | `pam/` | Howdy face unlock for `sudo` and Pond's lockscreen (Linux) |
 | `packages/` | package lists for pacman, the AUR and Homebrew |
@@ -67,6 +68,15 @@ isocast collection export > ~/.dotfiles/isocast/collection.toml          # updat
 ```
 
 The snapshot names the camera and holds absolute paths to the stinger under `/home/apoena`. `isocast/toucan-stinger/render.py` regenerates the video from the toucan in the `apoena` website repo.
+
+### Transition key
+
+A key on the Work Louder pad sends F13, which niri binds to `isocast/take`: isocast's Transition button, ignoring presses until the transition has finished. The pad stores its own keymap; to edit it in [VIA](https://usevia.app) from a Chromium browser, allow access first, then replug the pad:
+
+```sh
+sudo install -m644 udev/70-worklouder.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+```
 
 ## Private config
 

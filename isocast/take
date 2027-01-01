@@ -1,0 +1,14 @@
+#!/usr/bin/env zsh
+# isocast's Transition button for a global key: puts the preview on air and
+# ignores further presses until that transition has finished playing.
+zmodload zsh/system
+lock=${XDG_RUNTIME_DIR:-/tmp}/isocast-take.lock
+: >>$lock
+zsystem flock -t 0 $lock 2>/dev/null || exit 0
+
+out=$(~/.local/bin/isocast take --json) || exit 1
+seconds=$(jq -r '(.transition.duration_ms // 0) / 1000' <<<$out)
+# a stinger lasts as long as its video, which isocast doesn't always report in duration_ms
+video=$(jq -r '.transition | select(.kind == "stinger") | .file' <<<$out)
+[[ -n $video ]] && seconds=$(ffprobe -v error -show_entries format=duration -of csv=p=0 ${video/#\~/$HOME})
+sleep ${seconds:-0}

@@ -1,0 +1,2 @@
+# Lets VIA (WebHID) configure the Work Louder Micro Pad. Must sort before 73-seat-late.rules.
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="574c", ATTRS{idProduct}=="e6e3", TAG+="uaccess"

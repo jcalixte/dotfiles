@@ -126,6 +126,10 @@ binds {
     Mod+CTRL+W                          { toggle-column-tabbed-display; }
     Mod+O                               repeat=false { toggle-overview; }
 
+    // ─── Streaming ───
+    // F13 on the Work Louder pad (xkb names it XF86Tools). Bound here since niri has no GlobalShortcuts portal for isocast's own hotkeys
+    XF86Tools                           repeat=false hotkey-overlay-title="Isocast: Transition" { spawn-sh "$HOME/.local/bin/isocast-take"; }
+
     // ─── Screenshots ───
     Mod+S                               { screenshot; }
     Mod+Shift+S                         { screenshot; } // familiar for windows users
