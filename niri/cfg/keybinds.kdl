@@ -129,6 +129,13 @@ binds {
     // ─── Streaming ───
     // F13 on the Work Louder pad (xkb names it XF86Tools). Bound here since niri has no GlobalShortcuts portal for isocast's own hotkeys
     XF86Tools                           repeat=false hotkey-overlay-title="Isocast: Transition" { spawn-sh "$HOME/.local/bin/isocast-take"; }
+    // F18, right of F13 on the pad
+    XF86Launch9                         repeat=false hotkey-overlay-title="Isocast: Studio Mode" { spawn-sh "$HOME/.local/bin/isocast-studio"; }
+    // The pad's third row, F14 to F17: straight to a scene
+    XF86Launch5                         repeat=false hotkey-overlay-title="Isocast: Screen + Camera" { spawn-sh "$HOME/.local/bin/isocast-take screen-and-camera"; }
+    XF86Launch6                         repeat=false hotkey-overlay-title="Isocast: Camera" { spawn-sh "$HOME/.local/bin/isocast-take camera"; }
+    XF86Launch7                         repeat=false hotkey-overlay-title="Isocast: Screen" { spawn-sh "$HOME/.local/bin/isocast-take screen"; }
+    XF86Launch8                         repeat=false hotkey-overlay-title="Isocast: Camera + Chat" { spawn-sh "$HOME/.local/bin/isocast-take camera-and-chat"; }
 
     // ─── Screenshots ───
     Mod+S                               { screenshot; }

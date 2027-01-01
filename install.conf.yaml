@@ -68,6 +68,9 @@
     ~/.local/bin/isocast-take:
       path: isocast/take
       if: '[ `uname` = Linux ]'
+    ~/.local/bin/isocast-studio:
+      path: isocast/studio
+      if: '[ `uname` = Linux ]'
     # Arch ships Zed's CLI as zeditor (zed is the ZFS event daemon there)
     ~/.local/bin/zed:
       path: /usr/bin/zeditor

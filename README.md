@@ -62,9 +62,9 @@ The PAM files are copied, not linked: `/etc/pam.d` must stay root-owned. `niri/c
 
 The isocast scenes and the stinger transition live in their own repo, [apoena-cast](https://git.apoena.dev/julien/apoena-cast). Clone it to `~/jclab/apoena-cast` and run its `./install`.
 
-### Transition key
+### Transition and scene keys
 
-A key on the Work Louder pad sends F13, which niri binds to `isocast/take`: isocast's Transition button, ignoring presses until the transition has finished. The pad stores its own keymap; to edit it in [VIA](https://usevia.app) from a Chromium browser, allow access first, then replug the pad:
+A key on the Work Louder pad sends F13, which niri binds to `isocast/take`: isocast's Transition button, ignoring presses until the transition has finished. The pad's third row sends F14 to F17, which go straight to Screen + Camera, Camera, Screen and Camera + Chat. The key right of F13 sends F18, which turns Studio Mode on or off (`isocast/studio`). The pad stores its own keymap; to edit it in [VIA](https://usevia.app) from a Chromium browser, allow access first, then replug the pad:
 
 ```sh
 sudo install -m644 udev/70-worklouder.rules /etc/udev/rules.d/

@@ -1,0 +1,9 @@
+#!/usr/bin/env zsh
+# Toggles isocast's Studio Mode, which is on while a scene is in preview.
+# Turning it on stages the scene on air, so nothing changes for viewers.
+state=$(~/.local/bin/isocast status --json) || exit 1
+if jq -e '.preview' <<<$state >/dev/null; then
+  ~/.local/bin/isocast preview --clear
+else
+  ~/.local/bin/isocast preview "$(jq -r '.scene' <<<$state)"
+fi
