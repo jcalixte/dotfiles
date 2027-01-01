@@ -25,6 +25,3 @@ fi
 # Kanata
 alias resetkanata='systemctl --user restart kanata'
 alias rk=resetkanata
-
-# timer of the isocast Pomodoro scene: pomo, pomo stop
-alias pomo="just --justfile ~/jclab/apoena-cast/justfile pomodoro"
