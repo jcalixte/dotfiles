@@ -34,6 +34,8 @@ wl-clipboard
 ttf-meslo-nerd
 ttf-jetbrains-mono
 tailscale
+# Streaming (isocast needs it to read .webm and .mov stingers)
+gst-plugins-good
 # Images and printing (splitimg, printa3)
 imagemagick
 optipng
