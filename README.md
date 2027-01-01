@@ -32,7 +32,7 @@ chsh -s "$(command -v zsh)"
 | `claude/`, `skills/` | Claude Code settings, status line and skills, linked into `~/.claude` |
 | `zed/`, `ghostty/` | editor and terminal |
 | `niri/`, `vicinae/`, `kanata/`, `environment.d/` | Linux desktop: window manager, launcher, keyboard remapping |
-| `isocast/` | streaming: toucan stinger transition, a snapshot of the scenes and the transition key's script (Linux) |
+| `isocast/` | streaming: the transition key's script (Linux) |
 | `udev/` | device access rules, copied by hand (Linux) |
 | `hammerspoon/`, `rectangle/` | macOS window management |
 | `pam/` | Howdy face unlock for `sudo` and Pond's lockscreen (Linux) |
@@ -60,14 +60,7 @@ The PAM files are copied, not linked: `/etc/pam.d` must stay root-owned. `niri/c
 
 ## Streaming scenes (Linux)
 
-isocast rewrites its live collection after every change, so `isocast/collection.toml` is a snapshot, not a link. After `./install`:
-
-```sh
-isocast collection import --switch ~/.dotfiles/isocast/collection.toml   # restore
-isocast collection export > ~/.dotfiles/isocast/collection.toml          # update the snapshot
-```
-
-The snapshot names the camera and holds absolute paths to the stinger under `/home/apoena`. `isocast/toucan-stinger/render.py` regenerates the video from the toucan in the `apoena` website repo.
+The isocast scenes and the stinger transition live in their own repo, [apoena-cast](https://git.apoena.dev/julien/apoena-cast). Clone it to `~/jclab/apoena-cast` and run its `./install`.
 
 ### Transition key
 

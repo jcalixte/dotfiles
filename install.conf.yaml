@@ -64,13 +64,7 @@
     ~/.config/vicinae/custom.json:
       path: vicinae/custom.json
       if: '[ `uname` = Linux ]'
-    # isocast: only the stinger is linked. isocastd rewrites its live collection, so isocast/collection.toml is a snapshot to import by hand
-    ~/Videos/toucan-stinger/toucan-stinger.webm:
-      path: isocast/toucan-stinger/toucan-stinger.webm
-      if: '[ `uname` = Linux ]'
-    ~/Videos/toucan-stinger/render.py:
-      path: isocast/toucan-stinger/render.py
-      if: '[ `uname` = Linux ]'
+    # isocast: the scenes and the stinger live in the apoena-cast repo, which links its own files
     ~/.local/bin/isocast-take:
       path: isocast/take
       if: '[ `uname` = Linux ]'
