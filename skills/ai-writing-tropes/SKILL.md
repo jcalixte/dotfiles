@@ -1,12 +1,12 @@
 ---
-description: Checklist of common AI writing tells to avoid when writing or editing prose: docs, READMEs, blog posts, PR descriptions, reports. Apply when producing or reviewing any human-facing prose.
+description: "Checklist of common AI writing tells to avoid when writing or editing prose: docs, READMEs, blog posts, PR descriptions, reports. Apply when producing or reviewing any human-facing prose."
 ---
 
 # AI Writing Tropes to Avoid
 
 Source: [tropes.fyi](https://tropes.fyi) by [ossama.is](https://ossama.is)
 
-When writing or editing prose, avoid the patterns below. Any one of them used once may be fine. The problem is when several appear together or one is used repeatedly. Write like a human: varied, imperfect, specific.
+When writing or editing prose, avoid the patterns below. Any one of them used once may be fine. The problem is when several appear together or one is used repeatedly. Dashes and unnamed clause joins are the exception: fix every one. Write like a human: varied, imperfect, specific.
 
 Start with how sentences are built, then look at words and punctuation. A dash or a stray ", and" is usually the trace of a sentence whose clauses were never given a relation, so fix the construction ("Unnamed Clause Joins") and most punctuation tells disappear with it.
 
@@ -25,7 +25,7 @@ Overuse of "quietly" and similar adverbs to convey subtle importance or understa
 
 ### "Delve" and Friends
 
-Used to be the most infamous AI tell. "Delve" went from an uncommon English word to appearing in a staggering percentage of AI-generated text. Part of a family of overused AI vocabulary including "certainly", "utilize", "leverage" (as a verb), "robust", "streamline", and "harness".
+Used to be the most infamous AI tell. "Delve" is part of a family of overused AI vocabulary including "certainly", "utilize", "leverage" (as a verb), "robust", "streamline", and "harness" (as a verb). Literal technical uses are fine: a "test harness" is the right name for one.
 
 **Avoid patterns like:**
 - "Let's delve into the details..."
@@ -34,7 +34,7 @@ Used to be the most infamous AI tell. "Delve" went from an uncommon English word
 
 ### "Tapestry" and "Landscape"
 
-Overuse of ornate or grandiose nouns where simpler words would do. "Tapestry" is used to describe anything interconnected. "Landscape" is used to describe any field or domain. Other offenders: "paradigm", "synergy", "ecosystem", "framework".
+Overuse of ornate or grandiose nouns where simpler words would do. "Tapestry" is used to describe anything interconnected. "Landscape" is used to describe any field or domain. Other offenders: "paradigm", "synergy", "ecosystem", "framework". This covers figurative use only: "Vue is a framework" and "the npm ecosystem" are correct.
 
 **Avoid patterns like:**
 - "The rich tapestry of human experience..."
@@ -43,7 +43,7 @@ Overuse of ornate or grandiose nouns where simpler words would do. "Tapestry" is
 
 ### The "Serves As" Dodge
 
-Replacing simple "is" or "are" with pompous alternatives like "serves as", "stands as", "marks", or "represents". AI avoids basic copulas because its repetition penalty pushes it toward fancier constructions (I've studied this!).
+Replacing simple "is" or "are" with pompous alternatives like "serves as", "stands as", "marks", or "represents".
 
 **Avoid patterns like:**
 - "The building serves as a reminder of the city's heritage."
@@ -80,7 +80,7 @@ Keep ", and" for real pairs: items of a list, two parallel facts or two parallel
 
 ### Negative Parallelism
 
-The "It's not X -- it's Y" pattern, often with an em dash. The single most commonly identified AI writing tell. Man I f*cking hate it. AI uses this to create false profundity by framing everything as a surprising reframe. One in a piece can be effective; ten in a blog post is a genuine insult to the reader. Before LLMs, people simply did not write like this at scale. Includes the causal variant "not because X, but because Y" where every explanation is framed as a surprise reveal, the em-dash dismissal "X -- not Y", and the cross-sentence reframe where the same noun is negated then repositioned: "The question isn't X. The question is Y."
+The "It's not X -- it's Y" pattern, often with an em dash. The single most commonly identified AI writing tell. AI uses this to create false profundity by framing everything as a surprising reframe. One in a piece can be effective; ten in a blog post is a genuine insult to the reader. Before LLMs, people simply did not write like this at scale. Includes the causal variant "not because X, but because Y" where every explanation is framed as a surprise reveal, the em-dash dismissal "X -- not Y", and the cross-sentence reframe where the same noun is negated then repositioned: "The question isn't X. The question is Y."
 
 **Avoid patterns like:**
 - "It's not bold. It's backwards."
@@ -106,7 +106,7 @@ The doubled negation: a negation, then ", and no ..." restating it more dramatic
 The absence pile: describing a thing as a list of what it lacks instead of saying what it does.
 - "no `any`, no `as`, no `null` and no implicit conversion"
 
-Test: say what the thing does or is, in a positive sentence. Keep a negation only when the reader expects the missing thing (a TypeScript reader expects `null`), and then name what happens instead: "Gleam has no `null`; a value can only be missing when its type is `Option`." Cut any negation that repeats the one before it or that the next sentence already covers. One justified "no X and no Y" in a piece is fine. In every paragraph it becomes a drumbeat.
+Test: say what the thing does or is, in a positive sentence. Keep a negation only when the reader expects the missing thing (a TypeScript reader expects `null`), and then name what happens instead: "Gleam has no `null`, so a value can only be missing when its type is `Option`." Cut any negation that repeats the one before it or that the next sentence already covers. One justified "no X and no Y" in a piece is fine. In every paragraph it becomes a drumbeat.
 
 ### "And Nothing Else."
 
@@ -114,7 +114,7 @@ The finality tag: a sentence that has already made its claim, then closes on a s
 
 The sufficiency variant claims the thing is enough: "is all X needs", "is all it takes", "all you need is", "the only part left", "the rest is details". It hides in short summary lines (blurbs, takeaways, reminders) and in the second half of an ", and" pair, where the pair looks legitimate and the claim gets skipped. It is usually false as well, since whatever the lesson also relied on is left out. Search for these wordings, not only the stock tags, and read every summary line on its own.
 
-Test: delete the tag. If the sentence says the same thing, the tag was decoration. When exclusivity is the actual point, put "only" inside the sentence and name what is excluded, so the reader learns something: "`<>` only joins Strings; an Int has to go through `int.to_string` first."
+Test: delete the tag. If the sentence says the same thing, the tag was decoration. When exclusivity is the actual point, put "only" inside the sentence and name what is excluded, so the reader learns something: "`<>` only joins Strings, so an Int has to go through `int.to_string` first."
 
 **Avoid patterns like:**
 - "`<>` joins two Strings and nothing else."
@@ -171,7 +171,7 @@ Tacking a present participle ("-ing") phrase onto the end of a sentence to injec
 
 ### False Ranges
 
-Using "from X to Y" constructions where X and Y aren't on any real scale. In legitimate use, "from X to Y" implies a spectrum with a meaningful middle. AI uses it as a fancy way to list two loosely related things. "From innovation to cultural transformation": what's in between???? Nothing!
+Using "from X to Y" constructions where X and Y aren't on any real scale. In legitimate use, "from X to Y" implies a spectrum with a meaningful middle. AI uses it as a fancy way to list two loosely related things. "From innovation to cultural transformation" has nothing in between.
 
 **Avoid patterns like:**
 - "From innovation to implementation to cultural transformation."
@@ -184,7 +184,7 @@ Using "from X to Y" constructions where X and Y aren't on any real scale. In leg
 
 ### Short Punchy Fragments
 
-Excessive use of very short sentences or sentence fragments as standalone paragraphs for manufactured emphasis. RLHF training has pushed models toward "writing for readability" aimed at the lowest common denominator: one thought per sentence, no mental state-keeping required. It's an inhuman style. No real person writes first drafts this way because it doesn't match how humans think or speak.
+Excessive use of very short sentences or sentence fragments as standalone paragraphs for manufactured emphasis. RLHF training has pushed models toward "writing for readability" aimed at the lowest common denominator: one thought per sentence, no mental state-keeping required.
 
 **Avoid patterns like:**
 - "He published this. Openly. In a book. As a priest."
@@ -205,7 +205,7 @@ Numbered or labeled points dressed up as continuous prose. The model writes what
 
 ### "Here's the Kicker"
 
-False suspense transitions that promise a revelation but deliver a point that did NOT need the buildup. The model uses these phrases to manufacture drama before an otherwise unremarkable observation LOL. Also includes: "Here's the thing", "Here's where it gets interesting", "Here's what most people miss", "Here's the starting point", "Here's the deal".
+False suspense transitions that promise a revelation but deliver a point that did NOT need the buildup. The model uses these phrases to manufacture drama before an otherwise unremarkable observation. Also includes: "Here's the thing", "Here's where it gets interesting", "Here's what most people miss", "Here's the starting point", "Here's the deal".
 
 **Avoid patterns like:**
 - "Here's the kicker."
@@ -231,7 +231,7 @@ The classic AI invitation to futurism. To sell the argument usually begins with 
 
 ### False Vulnerability
 
-Simulated self-awareness or honesty that reads as performative. The model pretends to break the fourth wall or admit a bias, creating a false sense of authenticity. Real vulnerability is specific and uncomfortable; AI vulnerability is polished and risk-free!!!!
+Simulated self-awareness or honesty that reads as performative. The model pretends to break the fourth wall or admit a bias, creating a false sense of authenticity. Real vulnerability is specific and uncomfortable; AI vulnerability is polished and risk-free.
 
 **Avoid patterns like:**
 - "And yes, I'm openly in love with the platform model"
@@ -317,12 +317,12 @@ Every bullet point or list item starts with a bolded phrase or sentence. Extreme
 
 ### Unicode Decoration
 
-Use of unicode arrows (->), smart/curly quotes, and other special characters that can't be easily typed on a standard keyboard. Real writers typing in a text editor produce straight quotes and -> or =>. Claude in particular loves the -> arrow. Dashes and middle dots have their own entry above.
+Use of Unicode arrows (→), curly quotes (“ ”), and other special characters that can't be easily typed on a standard keyboard. Someone typing in a text editor produces straight quotes and `->` or `=>`. Claude in particular loves the → arrow. Dashes and middle dots have their own entry above.
 
 **Avoid patterns like:**
-- "Input -> Processing -> Output"
-- "This leads to better outcomes -> which means higher engagement"
-- "\"Smart quotes\" instead of straight \"quotes\" that you'd actually type"
+- "Input → Processing → Output"
+- "This leads to better outcomes → which means higher engagement"
+- “Smart quotes” instead of the straight "quotes" that you'd actually type
 
 ---
 
@@ -388,7 +388,3 @@ The rigid formula where AI acknowledges problems only to immediately dismiss the
 - "Despite these challenges, the initiative continues to thrive."
 - "Despite its industrial and residential prosperity, Korattur faces challenges typical of urban areas."
 - "Despite their promising applications, pyroelectric materials face several challenges that must be addressed for broader adoption."
-
----
-
-Remember: any of these patterns used once might be fine. The problem is when multiple tropes appear together or when a single trope is used repeatedly. Write like a human: varied, imperfect, specific.
