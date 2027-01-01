@@ -1,11 +1,16 @@
 #!/usr/bin/env zsh
 # isocast's Transition button for a global key: puts the preview on air, or the
 # scene given by id, and ignores further presses until that transition has
-# finished playing.
+# finished playing. Does nothing if that scene is already on air.
 zmodload zsh/system
 lock=${XDG_RUNTIME_DIR:-/tmp}/isocast-take.lock
 : >>$lock
 zsystem flock -t 0 $lock 2>/dev/null || exit 0
+
+state=$(~/.local/bin/isocast status --json) || exit 1
+on_air=$(jq -r '.scene // empty' <<<$state)
+target=${1:-$(jq -r '.preview // empty' <<<$state)}
+[[ -n $target && $target == $on_air ]] && exit 0
 
 if (( $# )); then
   out=$(~/.local/bin/isocast scene "$1" --json) || exit 1
