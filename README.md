@@ -64,7 +64,17 @@ The isocast scenes and the stinger transition live in their own repo, [apoena-ca
 
 ### Transition and scene keys
 
-A key on the Work Louder pad sends F13, which niri binds to `isocast/take`: isocast's Transition button, ignoring presses until the transition has finished, or when the scene is already on air. The pad's third row sends F14 to F17, which go straight to Screen + Camera, Camera, Screen and Camera + Chat. Its last two keys send F19 and F24, for Intro and Outro. The key right of F13 sends F18, which turns Studio Mode on or off (`isocast/studio`). The pad stores its own keymap; to edit it in [VIA](https://usevia.app) from a Chromium browser, allow access first, then replug the pad:
+The keys of the Work Louder pad, which niri binds to `isocast/take` and `isocast/studio`:
+
+| | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Row 2 | Intro (F13) | Pomodoro (F14) | free | Outro (F15) |
+| Row 3 | Screen (F16) | Screen + Camera (F17) | Camera (F18) | Camera + Chat (F19) |
+| Row 4 | pad lights | Studio Mode (Shift+F24) | Transition (F24) | pad layer |
+
+The scene keys go straight to their scene. Transition puts the preview on air, and Studio Mode turns on or off. Scene and Transition presses are ignored until the transition has finished, or when the scene is already on air.
+
+The pad stores its own keymap; to edit it in [VIA](https://usevia.app) from a Chromium browser, allow access first, then replug the pad:
 
 ```sh
 sudo install -m644 udev/70-worklouder.rules /etc/udev/rules.d/
