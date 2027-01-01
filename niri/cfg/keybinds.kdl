@@ -129,6 +129,8 @@ binds {
     // ─── Streaming ───
     // Keys of the Work Louder pad. Bound here since niri has no GlobalShortcuts portal for isocast's own hotkeys.
     // xkb names F13 to F18 XF86Tools and XF86Launch5 to 9, and F20 to F23 are the mic mute and touchpad keys
+    // Top row, Shift+F19: the panic button. The cooldown keeps a double press from uncovering by mistake
+    Shift+F19                           repeat=false cooldown-ms=1000 hotkey-overlay-title="Isocast: Cover" { spawn-sh "$HOME/.local/bin/isocast-cover"; }
     // Second row, F13 to F15: the moments of a stream
     XF86Tools                           repeat=false hotkey-overlay-title="Isocast: Intro" { spawn-sh "$HOME/.local/bin/isocast-take intro"; }
     XF86Launch5                         repeat=false hotkey-overlay-title="Isocast: Pomodoro" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro"; }
