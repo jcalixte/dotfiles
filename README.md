@@ -32,6 +32,7 @@ chsh -s "$(command -v zsh)"
 | `claude/`, `skills/` | Claude Code settings, status line and skills, linked into `~/.claude` |
 | `zed/`, `ghostty/` | editor and terminal |
 | `niri/`, `vicinae/`, `kanata/`, `environment.d/` | Linux desktop: window manager, launcher, keyboard remapping |
+| `isocast/` | streaming: toucan stinger transition and a snapshot of the scenes (Linux) |
 | `hammerspoon/`, `rectangle/` | macOS window management |
 | `pam/` | Howdy face unlock for `sudo` and Pond's lockscreen (Linux) |
 | `packages/` | package lists for pacman, the AUR and Homebrew |
@@ -55,6 +56,17 @@ sudo howdy add     # once per pose or lighting; three or four models match relia
 ```
 
 The PAM files are copied, not linked: `/etc/pam.d` must stay root-owned. `niri/cfg/misc.kdl` sets `POND_PAM_SERVICE`, so the lockscreen uses `pond-lock`. Claude Code denies `sudo` in `claude/settings.json`, since Howdy would otherwise approve an agent's `sudo` while you sit at the desk.
+
+## Streaming scenes (Linux)
+
+isocast rewrites its live collection after every change, so `isocast/collection.toml` is a snapshot, not a link. After `./install`:
+
+```sh
+isocast collection import --switch ~/.dotfiles/isocast/collection.toml   # restore
+isocast collection export > ~/.dotfiles/isocast/collection.toml          # update the snapshot
+```
+
+The snapshot names the camera and holds absolute paths to the stinger under `/home/apoena`. `isocast/toucan-stinger/render.py` regenerates the video from the toucan in the `apoena` website repo.
 
 ## Private config
 

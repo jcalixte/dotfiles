@@ -64,6 +64,13 @@
     ~/.config/vicinae/custom.json:
       path: vicinae/custom.json
       if: '[ `uname` = Linux ]'
+    # isocast: only the stinger is linked. isocastd rewrites its live collection, so isocast/collection.toml is a snapshot to import by hand
+    ~/Videos/toucan-stinger/toucan-stinger.webm:
+      path: isocast/toucan-stinger/toucan-stinger.webm
+      if: '[ `uname` = Linux ]'
+    ~/Videos/toucan-stinger/render.py:
+      path: isocast/toucan-stinger/render.py
+      if: '[ `uname` = Linux ]'
     # Arch ships Zed's CLI as zeditor (zed is the ZFS event daemon there)
     ~/.local/bin/zed:
       path: /usr/bin/zeditor
