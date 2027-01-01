@@ -121,7 +121,7 @@
   },
   "buffer_font_size": 18.0,
   "tab_size": 2,
-  "buffer_font_family": "Fantasque Sans Mono",
+  "buffer_font_family": "JetBrains Mono",
   "tab_bar": {
     "show_pinned_tabs_in_separate_row": false,
     "show": false,
