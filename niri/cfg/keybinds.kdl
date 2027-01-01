@@ -71,6 +71,8 @@ binds {
     Mod+Shift+X                         repeat=false hotkey-overlay-title="Swap Screens" { spawn-sh "$HOME/.local/bin/swap-screens"; }
 
     // ─── Workspace Switching ───
+    Mod+J                               { focus-workspace-down; }
+    Mod+K                               { focus-workspace-up; }
     Mod+WheelScrollDown                 cooldown-ms=10 { focus-workspace-down; }
     Mod+WheelScrollUp                   cooldown-ms=10 { focus-workspace-up; }
     Mod+CTRL+WheelScrollDown            cooldown-ms=10 { move-column-to-workspace-down; }
