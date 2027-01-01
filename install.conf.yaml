@@ -53,6 +53,9 @@
     ~/.local/bin/balance:
       path: niri/balance
       if: '[ `uname` = Linux ]'
+    ~/.local/bin/swap-screens:
+      path: niri/swap-screens
+      if: '[ `uname` = Linux ]'
     # vicinae: settings.json is rewritten by its GUI, so it only imports custom.json, which holds the real config
     ~/.config/vicinae/settings.json:
       path: vicinae/settings.json

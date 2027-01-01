@@ -1,0 +1,24 @@
+#!/usr/bin/env zsh
+# Swaps the visible workspaces of the two screens. Whole workspaces move, so columns, stacks and
+# floating windows keep their arrangement. Focus follows the focused workspace to its new screen.
+active=$(niri msg --json workspaces | jq -c '[.[] | select(.is_active)] | sort_by(.is_focused | not)')
+(( $(jq length <<<"$active") == 2 )) || exit 0
+
+read -r here here_id here_idx here_window there there_id there_idx there_window \
+  <<<"$(jq -r '[.[] | .output, .id, .idx, (.active_window_id // "none")] | join(" ")' <<<"$active")"
+
+# Usage: send <workspace id> <from output> <to output> <index on the target>
+# --reference takes an index on the focused output, and indexes shift as workspaces move.
+send() {
+  local idx
+  idx=$(niri msg --json workspaces | jq --argjson id "$1" '.[] | select(.id == $id) | .idx')
+  niri msg action focus-monitor "$2"
+  niri msg action focus-workspace "$idx"
+  niri msg action move-workspace-to-monitor "$3"
+  niri msg action move-workspace-to-index "$4"
+}
+
+# An empty workspace has nothing to move. The focused one goes last, to keep the focus.
+[[ $there_window != none ]] && send "$there_id" "$there" "$here" "$here_idx"
+[[ $here_window != none ]] && send "$here_id" "$here" "$there" "$there_idx"
+exit 0

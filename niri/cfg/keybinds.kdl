@@ -68,6 +68,7 @@ binds {
     Mod+Shift+Right                     { focus-monitor-right; }
     Mod+Shift+UP                        { focus-monitor-up; }
     Mod+Shift+Down                      { focus-monitor-down; }
+    Mod+Shift+X                         repeat=false hotkey-overlay-title="Swap Screens" { spawn-sh "$HOME/.local/bin/swap-screens"; }
 
     // ─── Workspace Switching ───
     Mod+WheelScrollDown                 cooldown-ms=10 { focus-workspace-down; }
