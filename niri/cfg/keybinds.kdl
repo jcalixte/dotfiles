@@ -136,6 +136,9 @@ binds {
     XF86Launch6                         repeat=false hotkey-overlay-title="Isocast: Camera" { spawn-sh "$HOME/.local/bin/isocast-take camera"; }
     XF86Launch7                         repeat=false hotkey-overlay-title="Isocast: Screen" { spawn-sh "$HOME/.local/bin/isocast-take screen"; }
     XF86Launch8                         repeat=false hotkey-overlay-title="Isocast: Camera + Chat" { spawn-sh "$HOME/.local/bin/isocast-take camera-and-chat"; }
+    // The pad's last two keys, F19 and F24 (F20 to F23 are the mic mute and touchpad keys)
+    F19                                 repeat=false hotkey-overlay-title="Isocast: Intro" { spawn-sh "$HOME/.local/bin/isocast-take intro"; }
+    F24                                 repeat=false hotkey-overlay-title="Isocast: Outro" { spawn-sh "$HOME/.local/bin/isocast-take outro"; }
 
     // ─── Screenshots ───
     Mod+S                               { screenshot; }
