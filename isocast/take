@@ -2,12 +2,18 @@
 # isocast's Transition button for a global key: puts the preview on air, or the
 # scene given by id, and ignores further presses until that transition has
 # finished playing. Does nothing if that scene is already on air.
+# In Studio Mode, a scene given by id only goes to the preview.
+state=$(~/.local/bin/isocast status --json) || exit 1
+if (( $# )) && jq -e '.preview' <<<$state >/dev/null; then
+  ~/.local/bin/isocast preview "$1"
+  exit
+fi
+
 zmodload zsh/system
 lock=${XDG_RUNTIME_DIR:-/tmp}/isocast-take.lock
 : >>$lock
 zsystem flock -t 0 $lock 2>/dev/null || exit 0
 
-state=$(~/.local/bin/isocast status --json) || exit 1
 on_air=$(jq -r '.scene // empty' <<<$state)
 target=${1:-$(jq -r '.preview // empty' <<<$state)}
 [[ -n $target && $target == $on_air ]] && exit 0
