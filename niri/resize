@@ -2,6 +2,8 @@
 # Cycles the focused column through 1/3, 1/2 and 2/3 of the width, and the other columns share
 # the rest. Alone, floating, or past 3 columns (the others would get too narrow), it only
 # switches niri's own preset.
+source "${0:A:h}/fit-columns.zsh"
+
 ws=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .id')
 windows=$(niri msg --json windows \
   | jq -c --argjson ws "$ws" '[.[] | select(.workspace_id == $ws and (.is_floating | not))
@@ -21,12 +23,21 @@ if (( share < 31.33 || share >= 64.66 )); then width=33.333
 elif (( share < 48 )); then width=50
 else width=66.667
 fi
-others=$(( (100.0 - width) / (columns - 1) ))
 
-for id in $(jq '.[] | select(.is_focused | not) | .id' <<<"$windows"); do
-  niri msg action set-window-width --id "$id" "${others}%"
-done
-niri msg action set-window-width --id "$focused" "${width}%"
+# The focused column goes last, so that the others make room first.
+spread() {
+  local id shares=()
+  for id in $(jq '.[] | select(.is_focused | not) | .id' <<<"$windows"); do
+    shares+=($id $(( (100.0 - $1) / (columns - 1) )))
+  done
+  fit_columns $shares "$focused" "$1"
+}
+
+before=$(tile_width "$focused")
+spread $width
+# Another column's minimum width can hold this one where it was, and would at any larger preset.
+after=$(tile_width "$focused")
+(( width > 34 && after - before < 3 && before - after < 3 )) && spread 33.333
 
 niri msg action focus-column-last
 niri msg action focus-column-first

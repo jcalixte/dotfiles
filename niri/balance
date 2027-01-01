@@ -2,6 +2,8 @@
 # Spreads the focused workspace's tiled columns evenly: each column gets 1/N of the width,
 # and windows stacked in a column split its height evenly. Then scrolls the view so every
 # column is on screen.
+source "${0:A:h}/fit-columns.zsh"
+
 ws=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .id')
 windows=$(niri msg --json windows \
   | jq -c --argjson ws "$ws" '[.[] | select(.workspace_id == $ws and (.is_floating | not))]')
@@ -11,9 +13,14 @@ columns=$(jq '[.[].layout.pos_in_scrolling_layout[0]] | unique | length' <<<"$wi
 width=$(( 100.0 / columns ))
 
 for id in $(jq '.[].id' <<<"$windows"); do
-  niri msg action set-window-width --id "$id" "${width}%"
   niri msg action reset-window-height --id "$id"
 done
+
+shares=()
+for id in $(jq 'unique_by(.layout.pos_in_scrolling_layout[0]) | .[].id' <<<"$windows"); do
+  shares+=($id $width)
+done
+fit_columns $shares
 
 focused=$(niri msg --json focused-window | jq '.id // empty')
 niri msg action focus-column-last
