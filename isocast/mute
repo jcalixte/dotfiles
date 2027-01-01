@@ -1,0 +1,24 @@
+#!/usr/bin/env zsh
+# Toggles isocast's mic, and shows which way it went.
+# Does nothing on the Cover scene, where the mic has to stay muted.
+isocast=~/.local/bin/isocast
+before=${XDG_RUNTIME_DIR:-/tmp}/isocast-cover.before
+
+on_air=$($isocast status --json | jq -r '.scene // empty') || exit 1
+if [[ $on_air == cover ]]; then
+  notify-send -e -t 2000 "Mic stays muted" "Leave Cover first"
+  exit
+fi
+
+muted=$($isocast get --json | jq -r '.setup.sources[] | select(.id == "mic") | .audio.muted // false')
+[[ -n $muted ]] || exit 1
+if [[ $muted == true ]]; then
+  $isocast audio mic --unmute || exit 1
+  title="Mic on"
+else
+  $isocast audio mic --mute || exit 1
+  title="Mic muted"
+fi
+# left by a cover that was quit with a scene key: the next one would unmute a mic muted here
+rm -f $before
+notify-send -e -t 2000 "$title"

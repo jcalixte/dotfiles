@@ -64,16 +64,16 @@ The isocast scenes and the stinger transition live in their own repo, [apoena-ca
 
 ### Transition and scene keys
 
-The keys of the Work Louder pad, which niri binds to `isocast/take`, `isocast/studio` and `isocast/cover`:
+The keys of the Work Louder pad, which niri binds to `isocast/take`, `isocast/studio`, `isocast/cover` and `isocast/mute`:
 
 | | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Row 1 | knob | Cover (Shift+F19) | free | knob |
+| Row 1 | knob | Cover (Shift+F19) | Mute Mic (Shift+F18) | knob |
 | Row 2 | Intro (F13) | Pomodoro (F14) | Pomodoro Camera (Shift+F14) | Outro (F15) |
 | Row 3 | Screen (F16) | Screen + Camera (F17) | Camera + Chat (F18) | Camera (F19) |
 | Row 4 | pad lights | Studio Mode (Shift+F24) | Transition (F24) | pad layer |
 
-The scene keys go straight to their scene; in Studio Mode they only put it in the preview, and Transition puts it on air. Cover cuts to the blank Cover scene and mutes the mic; pressed again, it goes back to the scene before and unmutes. Leave it with Cover and not a scene key or Transition, which would keep the mic muted. Don't use isocast's own cover (`isocast cover`, or the button in the app): on niri, scenes with the screen then stay black until `isocast restart`. The Studio Mode key turns it on or off. Presses that would change the scene on air are ignored until the transition has finished, or when the scene is already on air.
+The scene keys go straight to their scene; in Studio Mode they only put it in the preview, and Transition puts it on air. Cover cuts to the blank Cover scene and mutes the mic; pressed again, it goes back to the scene before and unmutes. Leave it with Cover and not a scene key or Transition, which would keep the mic muted until you press Mute Mic. Mute Mic turns isocast's mic off or on and shows a notification; it does nothing on the Cover scene. Don't use isocast's own cover (`isocast cover`, or the button in the app): on niri, scenes with the screen then stay black until `isocast restart`. The Studio Mode key turns it on or off. Presses that would change the scene on air are ignored until the transition has finished, or when the scene is already on air.
 
 The pad stores its own keymap; to edit it in [VIA](https://usevia.app) from a Chromium browser, allow access first, then replug the pad:
 

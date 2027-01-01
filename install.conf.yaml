@@ -77,6 +77,9 @@
     ~/.local/bin/isocast-cover:
       path: isocast/cover
       if: '[ `uname` = Linux ]'
+    ~/.local/bin/isocast-mute:
+      path: isocast/mute
+      if: '[ `uname` = Linux ]'
     # Arch ships Zed's CLI as zeditor (zed is the ZFS event daemon there)
     ~/.local/bin/zed:
       path: /usr/bin/zeditor
