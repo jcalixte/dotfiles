@@ -132,6 +132,7 @@ binds {
     // Second row, F13 to F15: the moments of a stream
     XF86Tools                           repeat=false hotkey-overlay-title="Isocast: Intro" { spawn-sh "$HOME/.local/bin/isocast-take intro"; }
     XF86Launch5                         repeat=false hotkey-overlay-title="Isocast: Pomodoro" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro"; }
+    Shift+XF86Launch5                   repeat=false hotkey-overlay-title="Isocast: Pomodoro Camera" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro-camera"; }
     XF86Launch6                         repeat=false hotkey-overlay-title="Isocast: Outro" { spawn-sh "$HOME/.local/bin/isocast-take outro"; }
     // Third row, F16 to F19: from the screen alone to the camera and chat
     XF86Launch7                         repeat=false hotkey-overlay-title="Isocast: Screen" { spawn-sh "$HOME/.local/bin/isocast-take screen"; }

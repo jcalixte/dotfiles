@@ -68,7 +68,7 @@ The keys of the Work Louder pad, which niri binds to `isocast/take` and `isocast
 
 | | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Row 2 | Intro (F13) | Pomodoro (F14) | free | Outro (F15) |
+| Row 2 | Intro (F13) | Pomodoro (F14) | Pomodoro Camera (Shift+F14) | Outro (F15) |
 | Row 3 | Screen (F16) | Screen + Camera (F17) | Camera (F18) | Camera + Chat (F19) |
 | Row 4 | pad lights | Studio Mode (Shift+F24) | Transition (F24) | pad layer |
 
