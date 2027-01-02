@@ -96,5 +96,5 @@ sudo udevadm control --reload-rules
 
 - the submodules (`dotbot`, `zsh/plugins/`)
 - `skills/tldraw-offline`, installed by tldraw Desktop
-- `skills/systematic-debugging`, from [superpowers](https://github.com/obra/superpowers)
+- `skills/systematic-debugging`, adapted from [superpowers](https://github.com/obra/superpowers) ([MIT](skills/systematic-debugging/LICENSE), Jesse Vincent)
 - `skills/ai-writing-tropes`, adapted from [tropes.fyi](https://tropes.fyi)
