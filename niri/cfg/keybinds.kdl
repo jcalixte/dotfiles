@@ -135,12 +135,10 @@ binds {
     Shift+F19                           repeat=false cooldown-ms=1000 hotkey-overlay-title="Isocast: Cover" { spawn-sh "$HOME/.local/bin/isocast-cover"; }
     // Beside it, Shift+F18: the mic alone
     Shift+XF86Launch9                   repeat=false hotkey-overlay-title="Isocast: Mute Mic" { spawn-sh "$HOME/.local/bin/isocast-mute"; }
-    // Last of that row, Shift+F15: the chat of the Pomodoro scenes, until the next session or break
-    Shift+XF86Launch6                   repeat=false hotkey-overlay-title="Isocast: Pomodoro Chat" { spawn-sh "$HOME/jclab/apoena-cast/pomodoro chat"; }
-    // Second row, F13 to F15: the moments of a stream
+    // Second row, F13 to F15: the moments of a stream. Pressed again on air, both Pomodoro keys show or hide their chat
     XF86Tools                           repeat=false hotkey-overlay-title="Isocast: Intro" { spawn-sh "$HOME/.local/bin/isocast-take intro"; }
-    XF86Launch5                         repeat=false hotkey-overlay-title="Isocast: Pomodoro" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro"; }
-    Shift+XF86Launch5                   repeat=false hotkey-overlay-title="Isocast: Pomodoro Camera" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro-camera"; }
+    XF86Launch5                         repeat=false hotkey-overlay-title="Isocast: Pomodoro" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro $HOME/jclab/apoena-cast/pomodoro chat"; }
+    Shift+XF86Launch5                   repeat=false hotkey-overlay-title="Isocast: Pomodoro Camera" { spawn-sh "$HOME/.local/bin/isocast-take pomodoro-camera $HOME/jclab/apoena-cast/pomodoro chat"; }
     XF86Launch6                         repeat=false hotkey-overlay-title="Isocast: Outro" { spawn-sh "$HOME/.local/bin/isocast-take outro"; }
     // Third row, F16 to F19: from the screen alone to the camera alone
     XF86Launch7                         repeat=false hotkey-overlay-title="Isocast: Screen" { spawn-sh "$HOME/.local/bin/isocast-take screen"; }
