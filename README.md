@@ -89,3 +89,12 @@ sudo udevadm control --reload-rules
 ## CI
 
 `.github/workflows/ci.yml` runs shellcheck and `zsh -n` on the shell files.
+
+## Licence
+
+[MIT](LICENSE): reuse anything, keep the copyright notice. It doesn't cover other people's work, which stays under its authors' terms:
+
+- the submodules (`dotbot`, `zsh/plugins/`)
+- `skills/tldraw-offline`, installed by tldraw Desktop
+- `skills/systematic-debugging`, from [superpowers](https://github.com/obra/superpowers)
+- `skills/ai-writing-tropes`, adapted from [tropes.fyi](https://tropes.fyi)
